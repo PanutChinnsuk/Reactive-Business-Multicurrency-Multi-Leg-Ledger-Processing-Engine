@@ -1,6 +1,8 @@
-> **Previous Version: [Monolith Multicurrency Consumer Bank Transaction Processing Engine](https://github.com/PanutChinnsuk/Spring-boot-monolith-multicurrency-consumer-bank-transaction-processing-engine)** 
 
-> **Note:** This project is under active development, and its documentation is being progressively written.
+> **Note:** This project is under active development, its documentation and comparison to the previous version is being progressively written.
+
+> **Previous version used in this documentation: [Monolith Multicurrency Consumer Bank Transaction Processing Engine](https://github.com/PanutChinnsuk/Spring-boot-monolith-multicurrency-consumer-bank-transaction-processing-engine)**
+
 
 ## Overview
 
@@ -21,7 +23,7 @@ Rather than treating financial transactions as simple balance updates, the syste
 ## Table of Contents
 
 
-1. [Current Transfer Features](docs/CurrentImplementation/CurrentTransferFeatures.md)
+1. [Current Topologies](docs/CurrentImplementation/CurrentTransferFeatures.md)
 2. [Financial Transaction System](docs/FinancialTransactionSystem/TransactionSystemOverview.md)
    - [2.1 Transaction Types](docs/FinancialTransactionSystem/TransactionTypes.md)
    - [2.2 Same Currency Transfers](docs/FinancialTransactionSystem/SameCurrencyHandling.md)

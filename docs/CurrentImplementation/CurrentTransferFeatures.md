@@ -1,7 +1,38 @@
+# Old Version
 
-## Current Transfer Features
+The previous implementation primarily supported simple and straightforward transaction scenarios, with a limited range of transfer operations and processing workflows. Its transaction handling structure was designed around basic financial movements, resulting in a total of 3 supported transfer scenarios.
+
+The supported scenarios are:
+
+#### 1. Same Currency Transfer
+
+Supports all currencies, e.g., THB, CAD, and USD, as long as both accounts have the same currency.
+
+![Same Currency Transfer](../../draws/img/transfercase/AtoB.jpg)
 
 ---
+
+#### Foreign to Base Transfer
+
+Supports one foreign currency side and one base currency side.
+
+![Foreign Currency Transfer](../../draws/img/transfercase/FxAtoB.jpg)
+
+---
+
+#### Base to Foreign Transfer
+
+Supports one base currency side and one foreign currency side.
+
+![Foreign Currency Transfer](../../draws/img/transfercase/FxBtoA.jpg)
+
+---
+
+# Current Version
+
+The redesigned implementation introduces a more flexible transaction processing architecture, significantly expanding the supported transfer scenarios from 3 to 20+ scenarios. By separating transaction processing responsibilities into dedicated pipelines and accommodating more complex financial workflows, the new implementation supports a broader range of transfer operations, including multi-currency and multi-leg transactions. This architectural redesign provides greater flexibility in handling increasingly complex financial operations while improving the system's extensibility and maintainability.
+
+The current supported scenarios are:
 
 #### 1. Common Case: Same Currency Transfer
 
