@@ -1,0 +1,71 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="xTd30tmVWmWSgWttdYN7">
+    <mxGraphModel dx="247" dy="427" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-29" edge="1" parent="1" source="S2J1dFIUOw7w5hSPYtiq-10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="S2J1dFIUOw7w5hSPYtiq-27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Transaction is acknowledged." vertex="1">
+          <mxGeometry height="60" width="120" x="659" y="151" as="geometry" />
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-30" edge="1" parent="1" source="S2J1dFIUOw7w5hSPYtiq-27" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="S2J1dFIUOw7w5hSPYtiq-28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DzUJ7-77U-d2DBSRfN0P-1" edge="1" parent="1" source="S2J1dFIUOw7w5hSPYtiq-27" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="S2J1dFIUOw7w5hSPYtiq-31">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-27" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Checks for requirements." vertex="1">
+          <mxGeometry height="60" width="273" x="858" y="151" as="geometry" />
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-39" edge="1" parent="1" source="S2J1dFIUOw7w5hSPYtiq-28" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="S2J1dFIUOw7w5hSPYtiq-35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-28" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Transaction is pending to be on the next stage." vertex="1">
+          <mxGeometry height="60" width="120" x="1210" y="151" as="geometry" />
+        </mxCell>
+        <mxCell id="DzUJ7-77U-d2DBSRfN0P-2" edge="1" parent="1" source="S2J1dFIUOw7w5hSPYtiq-31" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="S2J1dFIUOw7w5hSPYtiq-27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-31" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="System Issued preparation/changes." vertex="1">
+          <mxGeometry height="60" width="273" x="858" y="242" as="geometry" />
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-37" edge="1" parent="1" source="S2J1dFIUOw7w5hSPYtiq-35" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;fontStyle=0;verticalAlign=middle;" target="S2J1dFIUOw7w5hSPYtiq-28">
+          <mxGeometry relative="1" x="0.0197" as="geometry">
+            <Array as="points">
+              <mxPoint x="1489" y="276" />
+              <mxPoint x="1270" y="276" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-42" edge="1" parent="1" source="S2J1dFIUOw7w5hSPYtiq-35" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="S2J1dFIUOw7w5hSPYtiq-40">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-35" parent="1" style="rhombus;whiteSpace=wrap;html=1;shapeInside=1;strokeWidth=1;fontSize=13;" value="Is the transaction ready to be on the next stage?" vertex="1">
+          <mxGeometry height="150" width="160" x="1409" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-38" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=1;fontSize=13;glass=0;strokeColor=none;" value="NO" vertex="1">
+          <mxGeometry height="11" width="9" x="1498" y="261" as="geometry" />
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-47" edge="1" parent="1" source="S2J1dFIUOw7w5hSPYtiq-40" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="S2J1dFIUOw7w5hSPYtiq-10">
+          <mxGeometry relative="1" x="0.1215" as="geometry">
+            <Array as="points">
+              <mxPoint x="1807.4" y="181" />
+              <mxPoint x="1807.4" y="494.4" />
+              <mxPoint x="639" y="494.4" />
+              <mxPoint x="639" y="181" />
+            </Array>
+            <mxPoint x="1784.116444905599" y="386.06532414754236" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-40" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Transaction is ready for the next posting stage." vertex="1">
+          <mxGeometry height="60" width="120" x="1634" y="151" as="geometry" />
+        </mxCell>
+        <mxCell id="S2J1dFIUOw7w5hSPYtiq-43" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=1;fontSize=13;glass=0;strokeColor=none;" value="YES" vertex="1">
+          <mxGeometry height="11" width="9" x="1577" y="166" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

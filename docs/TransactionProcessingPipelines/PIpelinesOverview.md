@@ -2,7 +2,7 @@
 
 ### Old Design
 
-The previous implementation followed a more centralized transaction processing approach, where incoming requests were handled directly by the Transaction Service. Rather than separating transaction processing into dedicated pipelines, the service was responsible for handling multiple processing responsibilities within a single workflow, including transaction creation, model construction, transaction line generation, validation, and subsequent processing.
+The old version's implementation followed a more centralized transaction processing approach, where incoming requests were handled directly by the Transaction Service. Rather than separating transaction processing into dedicated pipelines, the service was responsible for handling multiple processing responsibilities within a single workflow, including transaction creation, model construction, transaction line generation, validation, and subsequent processing.
 
 As transaction requirements became increasingly complex, these responsibilities accumulated within the same service, making the processing workflow more dependent on its internal implementation. The introduction of additional transaction scenarios required further modifications to the existing service logic, increasing the complexity of maintaining and extending the system.
 
