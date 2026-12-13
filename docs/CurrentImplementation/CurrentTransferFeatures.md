@@ -4,7 +4,7 @@ The previous implementation primarily supported simple and straightforward trans
 
 The supported scenarios are:
 
-#### 1. Same Currency Transfer
+#### Same Currency Transfer
 
 Supports all currencies, e.g., THB, CAD, and USD, as long as both accounts have the same currency.
 
