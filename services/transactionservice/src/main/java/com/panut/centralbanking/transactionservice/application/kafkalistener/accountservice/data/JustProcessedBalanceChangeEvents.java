@@ -1,4 +1,4 @@
-package com.panut.centralbanking.transactionservice.application.kafkalistener.data;
+package com.panut.centralbanking.transactionservice.application.kafkalistener.accountservice.data;
 
 
 import lombok.AllArgsConstructor;

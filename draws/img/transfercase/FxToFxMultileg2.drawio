@@ -31,8 +31,8 @@
             <mxPoint x="707.6" y="233" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="F-24I5y_JvqsiNDvpv1n-8" edge="1" parent="1" source="F-24I5y_JvqsiNDvpv1n-6" style="endArrow=classic;html=1;rounded=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;edgeStyle=orthogonalEdgeStyle;startSize=8;endSize=7;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="F-24I5y_JvqsiNDvpv1n-13" value="">
-          <mxGeometry height="50" relative="1" width="50" x="-0.4848" as="geometry">
+        <mxCell id="F-24I5y_JvqsiNDvpv1n-8" edge="1" parent="1" source="F-24I5y_JvqsiNDvpv1n-6" style="endArrow=classic;html=1;rounded=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;edgeStyle=orthogonalEdgeStyle;startSize=8;endSize=7;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="F-24I5y_JvqsiNDvpv1n-12" value="">
+          <mxGeometry height="50" relative="1" width="50" x="-0.5926" as="geometry">
             <mxPoint x="495" y="290" as="sourcePoint" />
             <mxPoint x="720.48" y="346" as="targetPoint" />
           </mxGeometry>
@@ -57,6 +57,9 @@
             <mxPoint x="357" y="434.77" as="sourcePoint" />
             <mxPoint x="357" y="124.58000000000001" as="targetPoint" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="m8ND0B77jKhEs7wkwRD2-2" edge="1" parent="1" source="F-24I5y_JvqsiNDvpv1n-12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="F-24I5y_JvqsiNDvpv1n-13">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="F-24I5y_JvqsiNDvpv1n-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Account&amp;nbsp;GBP" vertex="1">
           <mxGeometry height="60" width="120" x="717" y="203" as="geometry" />

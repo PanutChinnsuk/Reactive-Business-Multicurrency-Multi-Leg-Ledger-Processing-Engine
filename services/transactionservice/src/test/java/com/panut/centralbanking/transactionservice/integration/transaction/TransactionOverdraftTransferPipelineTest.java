@@ -158,9 +158,9 @@ public class TransactionOverdraftTransferPipelineTest implements IntegrationDevT
 
     private OverdraftTransferData overdraftTransferData() {
         var data = new OverdraftTransferData(payingAccount,
-                collectorAccount,
                 amount)
-                .withLedgerCode(LedgerCode.COMMON_TRANSFER);
+                .withLedgerCode(LedgerCode.COMMON_TRANSFER)
+                .withCollectorAccountId(collectorAccount);
 
         return data;
     }

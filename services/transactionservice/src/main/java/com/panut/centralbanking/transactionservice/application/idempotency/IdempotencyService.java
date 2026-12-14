@@ -53,6 +53,12 @@ public class IdempotencyService {
                 });
     }
 
+    public Mono<Boolean> isProcessed(final String idempotencyKey) {
+        return repository.findById(idempotencyKey)
+                .map(a -> true)
+                .switchIfEmpty(Mono.just(false));
+    }
+
     public <T> Mono<CommonResult<T>> checkIdempotencyWithWorker(final String idempotencyKey,
                                                       final Class<T> resultObject) {
         return workerService.initWorker(usingWorker)

@@ -4,4 +4,7 @@ public class SharedKafkaTopics {
 
     public static final String JUST_PROCESSED_BALANCE_CHANGE_EVENTS =
             "justProcessedBalanceChangeEvents";
+
+    public static final String PAYMENT_EVENTS =
+            "paymentEvents";
 }

@@ -1,8 +1,6 @@
 package com.panut.centralbanking.transactionservice.application.transactions.pipelines.business;
 
 import com.panut.centralbanking.appcurrencycore.CurrencyCode;
-import com.panut.centralbanking.transactionservice.api.service.account.AccountServiceController;
-import com.panut.centralbanking.transactionservice.api.service.account.request.GetAccountsInfoForTransactionRequest;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.FxRateServiceController;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.request.CurrencyPairData;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.request.FxRateMultiGetLatestRequest;
@@ -10,7 +8,6 @@ import com.panut.centralbanking.transactionservice.application.ledgeraccount.que
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.query.LedgerAccountQuery;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.FxToFxTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.FxToFxTransferPipeline.v1.FxToFxTransferPipelineModuleV1;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.OverdraftTransferPipeline.v1.OverdraftTransferPipelineModuleV1;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.chain.FxToFxPipelineChain;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.repository.BusinessPipelineRepository;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
@@ -18,9 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
-import java.util.Currency;
 import java.util.List;
-import java.util.Set;
 
 @Slf4j
 @Component
@@ -44,7 +39,7 @@ public class FxToFxTransferPipeline {
 
 
 
-    public Mono<TransactionCreationPipelineResult> fxToFx(final FxToFxTransferData data) {
+    public Mono<TransactionCreationPipelineResult> foreignToForeign(final FxToFxTransferData data) {
         return repository.getAccountsInfoForTransaction(data)
                 .map(info -> info.compact()
                         .sort()

@@ -77,6 +77,15 @@
             <mxPoint x="637" y="401" as="targetPoint" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="nlZEeCXE7Eide1BBFXQe-2" edge="1" parent="1" source="nlZEeCXE7Eide1BBFXQe-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="_vGSlK6jY3oxQko2iLDv-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="nlZEeCXE7Eide1BBFXQe-3" edge="1" parent="1" source="nlZEeCXE7Eide1BBFXQe-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="_vGSlK6jY3oxQko2iLDv-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="nlZEeCXE7Eide1BBFXQe-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Account THB" vertex="1">
+          <mxGeometry height="60" width="120" x="82" y="454" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

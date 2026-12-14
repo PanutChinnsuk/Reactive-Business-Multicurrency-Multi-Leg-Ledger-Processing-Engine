@@ -1,7 +1,7 @@
 package com.panut.centralbanking.transactionservice.infrastructure.config.kafka.topic;
 
 import com.panut.centralbanking.appcore.kafka.topics.SharedKafkaTopics;
-import com.panut.centralbanking.transactionservice.application.kafkalistener.data.JustProcessedBalanceChangeEvents;
+import com.panut.centralbanking.transactionservice.application.kafkalistener.accountservice.data.JustProcessedBalanceChangeEvents;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
@@ -12,7 +12,6 @@ import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
-import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 
 import java.util.HashMap;

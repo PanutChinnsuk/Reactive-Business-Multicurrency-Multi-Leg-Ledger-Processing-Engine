@@ -14,7 +14,6 @@ import com.panut.centralbanking.transactionservice.application.transactions.cont
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.FxToFxTransferPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.FxToFxTransferData;
 import com.panut.centralbanking.transactionservice.core.FxDirection;
-import com.panut.centralbanking.transactionservice.core.TransactionLineDirection;
 import com.panut.centralbanking.transactionservice.integration.transaction.cleanrepo.RepositoryCleanUp;
 import com.panut.centralbanking.transactionservice.integration.transaction.utils.DataBuilder;
 import com.panut.centralbanking.transactionservice.integration.transaction.utils.FxDataBuilder;
@@ -29,10 +28,8 @@ import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Currency;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.mockito.Mockito.*;
@@ -65,7 +62,7 @@ public class TransactionFxToFxTransferPipelineTest implements IntegrationDevTest
     private String collector = DataBuilder.internalAccount1;
     private String clearing = DataBuilder.internalAccount2;
 
-    private FxToFxTransferData fxToFxTransferData() {
+    private FxToFxTransferData foreignToForeignTransferData() {
         return new FxToFxTransferData(baseForeign, targetForeign, baseForeignAmount)
                 .withCollectorAccountId(collector)
                 .withClearingAccountId(clearing);
@@ -78,7 +75,7 @@ public class TransactionFxToFxTransferPipelineTest implements IntegrationDevTest
 
 
     @Test
-    public void shouldFxToFx() {
+    public void shouldForeignToForeign() {
         CurrencyCode baseQuote = CurrencyCode.CAD;
         CurrencyCode quote = CurrencyCode.THB;
         CurrencyCode base = CurrencyCode.getBaseCurrency();
@@ -94,9 +91,9 @@ public class TransactionFxToFxTransferPipelineTest implements IntegrationDevTest
                 .when(accountServiceController)
                 .getAccountsInfoForTransaction(any(GetAccountsInfoForTransactionRequest.class));
 
-        var data = fxToFxTransferData();
+        var data = foreignToForeignTransferData();
 
-        var result = fxToFxTransferPipeline.fxToFx(data).block();
+        var result = fxToFxTransferPipeline.foreignToForeign(data).block();
         transactionIds.add(result.getTransactionId());
 
         FxRateGetResponse baseQuoteToQuoteConversion = multiGetFxExplicted
@@ -196,10 +193,10 @@ public class TransactionFxToFxTransferPipelineTest implements IntegrationDevTest
                 .when(accountServiceController)
                 .getAccountsInfoForTransaction(any(GetAccountsInfoForTransactionRequest.class));
 
-        var data = fxToFxTransferData();
+        var data = foreignToForeignTransferData();
 
         Assertions.assertThrows(BusinessException.class,()
-        -> fxToFxTransferPipeline.fxToFx(data).block());
+        -> fxToFxTransferPipeline.foreignToForeign(data).block());
 
 
 

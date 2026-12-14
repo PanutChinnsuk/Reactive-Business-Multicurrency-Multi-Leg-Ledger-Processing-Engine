@@ -16,7 +16,7 @@ import java.util.*;
 @Data
 public class OverdraftTransferData implements AbstractPipelineTransferData{
     private final String fromAccountId;
-    private final String collectorAccountId;
+    private String collectorAccountId;
     private final BigDecimal amount;
     private final int fixedNonInternalSize = 1;
     private final int fixedInternalSize = 1;
@@ -30,11 +30,15 @@ public class OverdraftTransferData implements AbstractPipelineTransferData{
     private String possibleTransactionLineId;
 
     public OverdraftTransferData(String fromAccountId,
-                                 String collectorAccountId,
                                  BigDecimal amount) {
         this.fromAccountId = fromAccountId;
-        this.collectorAccountId = collectorAccountId;
         this.amount = amount;
+    }
+
+    public OverdraftTransferData withCollectorAccountId(final String collectorAccountId) {
+        this.collectorAccountId = collectorAccountId;
+
+        return this;
     }
 
     public OverdraftTransferData withLedgerCode(final LedgerCode ledgerCode) {
