@@ -1,5 +1,13 @@
 # Multi-Leg Transactions
 
+### Old Design
+
+> The old design does not supported multi-leg handling.
+
+---
+
+### New Design
+
 A multi-leg transaction represents a financial operation composed of multiple interconnected financial movements, where each leg contributes to the overall transaction.
 Unlike a conventional transfer, which typically involves a single source account and a single destination account, a multi-leg transaction allows multiple accounts, currencies, and financial movements to participate within a single transaction.
 Each leg represents an individual financial movement and is processed according to its designated transaction type, accounting direction, currency, amount, and associated financial accounts.

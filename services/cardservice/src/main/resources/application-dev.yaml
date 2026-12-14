@@ -1,0 +1,12 @@
+server:
+  port: 8066
+
+spring:
+  application:
+    name: cardservice
+
+
+  r2dbc:
+    url: r2dbc:mysql://localhost:3306/multicurrency_bank
+    username: root
+    password: a11211121A_
