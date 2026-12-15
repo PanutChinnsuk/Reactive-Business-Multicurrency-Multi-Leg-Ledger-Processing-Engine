@@ -1,7 +1,7 @@
 package com.panut.centralbanking.transactionservice.integration.transaction.listener;
 
 import com.panut.centralbanking.transactionservice.IntegrationDevTest;
-import com.panut.centralbanking.transactionservice.application.kafkalistener.accountservice.ProcessedBalanceChangeEventListener;
+import com.panut.centralbanking.transactionservice.application.kafkalistener.accountservice.ProcessedBalanceChangeEventListenerHandler;
 import com.panut.centralbanking.transactionservice.application.worker.WorkerService;
 import com.panut.centralbanking.transactionservice.core.BalanceChangeEventStatus;
 import com.panut.centralbanking.transactionservice.core.WorkerName;
@@ -15,10 +15,10 @@ import java.util.Set;
 
 import static org.mockito.Mockito.*;
 
-public class ProcessedBalanceChangeEventListenerTest implements IntegrationDevTest {
+public class ProcessedBalanceChangeEventListenerHandlerTest implements IntegrationDevTest {
 
     @Autowired
-    private ProcessedBalanceChangeEventListener handler;
+    private ProcessedBalanceChangeEventListenerHandler handler;
 
     @MockitoSpyBean
     private BalanceChangeEventRepository repository;

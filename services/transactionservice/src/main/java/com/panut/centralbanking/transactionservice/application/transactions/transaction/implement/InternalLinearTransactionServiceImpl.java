@@ -6,9 +6,12 @@ import com.panut.centralbanking.transactionservice.application.transactions.pipe
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.InternalLinearTransactionService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
 @Service
+@Transactional(propagation = Propagation.REQUIRED)
 public class InternalLinearTransactionServiceImpl implements InternalLinearTransactionService {
     private final InternalTransferPipeline internalTransferPipeline;
 

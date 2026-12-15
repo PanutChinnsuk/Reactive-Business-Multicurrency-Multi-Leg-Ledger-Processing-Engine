@@ -51,13 +51,14 @@ public class PaymentTopics {
 
 
 
-        return new DefaultKafkaConsumerFactory<>(config);
+        return new DefaultKafkaConsumerFactory<>(config, null,
+                valueDeserializer);
     }
 
 
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, PaymentEvent>
-    paymentEventKafkaListener(
+    paymentEventListener(
             ConsumerFactory<String, PaymentEvent> paymentEventConsumerFactory
     ) {
         var listener = new ConcurrentKafkaListenerContainerFactory<String,

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysqlservice
+spec:
+  selector:
+    app: mysqlserver
+  ports:
+    - port: 3306
+      targetPort: 3306

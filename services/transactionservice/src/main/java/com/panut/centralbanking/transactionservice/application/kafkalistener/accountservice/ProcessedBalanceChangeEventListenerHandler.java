@@ -15,10 +15,10 @@ import reactor.core.publisher.Mono;
 @Slf4j
 @Component
 @Transactional(propagation = Propagation.REQUIRES_NEW)
-public class ProcessedBalanceChangeEventListener {
+public class ProcessedBalanceChangeEventListenerHandler {
     private final BalanceChangeEventStatusClearingModuleV1 v1Module;
 
-    public ProcessedBalanceChangeEventListener(BalanceChangeEventStatusClearingModuleV1 v1Module) {
+    public ProcessedBalanceChangeEventListenerHandler(BalanceChangeEventStatusClearingModuleV1 v1Module) {
         this.v1Module = v1Module;
     }
 

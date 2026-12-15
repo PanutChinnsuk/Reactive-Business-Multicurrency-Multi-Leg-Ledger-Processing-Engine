@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysqlserver-deployment
+  labels:
+    app: database
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysqlserver
+  template:
+    metadata:
+      labels:
+        app: mysqlserver
+    spec:
+      containers:
+        - name: mysqlcontainer
+          image: mysql:latest
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: root
+            - name: MYSQL_DATABASE
+              value: starter
+
+

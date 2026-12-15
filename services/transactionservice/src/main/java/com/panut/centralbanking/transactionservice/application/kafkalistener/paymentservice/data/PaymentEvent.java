@@ -1,7 +1,8 @@
 package com.panut.centralbanking.transactionservice.application.kafkalistener.paymentservice.data;
 
 import com.panut.centralbanking.appR2dbccore.persistence.UUIDBasedStringEntity;
-import com.panut.centralbanking.transactionservice.core.kafkaprocessor.KafkaWorker;
+
+import com.panut.centralbanking.appcore.kafka.topics.KafkaWorker;
 import com.panut.centralbanking.transactionservice.core.kafkaprocessor.TopicType;
 import lombok.*;
 import org.springframework.data.relational.core.mapping.Column;

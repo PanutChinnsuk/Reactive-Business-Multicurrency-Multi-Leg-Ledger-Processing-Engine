@@ -3,7 +3,7 @@ package com.panut.centralbanking.transactionservice.integration.transaction;
 import com.panut.centralbanking.appcore.exceptions.BusinessException;
 import com.panut.centralbanking.appcore.integrationtest.SeededDatabase;
 import com.panut.centralbanking.transactionservice.IntegrationDevTest;
-import com.panut.centralbanking.transactionservice.api.request.SameCurrencyTransferRequest;
+import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.api.service.account.AccountServiceController;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.implement.CommonTransactionServiceImpl;
@@ -43,8 +43,8 @@ public class TransactionCommonTransferServiceTest implements IntegrationDevTest 
 
 
 
-    public SameCurrencyTransferRequest sameCurrencyTransferRequest() {
-        return new SameCurrencyTransferRequest(SeededDatabase.ID_NORMAL_ACCOUNT_1,
+    public AbsoluteTransferRequest absoluteTransferRequest() {
+        return new AbsoluteTransferRequest(SeededDatabase.ID_NORMAL_ACCOUNT_1,
                 SeededDatabase.ID_NORMAL_ACCOUNT_2,
                 BigDecimal.ONE);
     }
@@ -58,8 +58,8 @@ public class TransactionCommonTransferServiceTest implements IntegrationDevTest 
 
 
 
-    private void test(Function<SameCurrencyTransferRequest, Mono<TransactionCreationPipelineResult>> f,
-                      SameCurrencyTransferRequest r) {
+    private void test(Function<AbsoluteTransferRequest, Mono<TransactionCreationPipelineResult>> f,
+                      AbsoluteTransferRequest r) {
 
 
         TransactionCreationPipelineResult result = f.apply(r).block();
@@ -88,21 +88,21 @@ public class TransactionCommonTransferServiceTest implements IntegrationDevTest 
     public void shouldAllowedSameCurrencyTransfer() {
         accountServiceControllerReturnValid();
         test(commonTransactionService::sameCurrencyTransfer,
-                sameCurrencyTransferRequest());
+                absoluteTransferRequest());
     }
 
     @Test
     public void shouldAllowedSameCurrencyExpense() {
         accountServiceControllerReturnValid();
         test(commonTransactionService::sameCurrencyExpense,
-                sameCurrencyTransferRequest());
+                absoluteTransferRequest());
     }
 
     @Test
     public void shouldAllowedSameCurrencyAsset() {
         accountServiceControllerReturnValid();
         test(commonTransactionService::sameCurrencyAsset,
-                sameCurrencyTransferRequest());
+                absoluteTransferRequest());
     }
 
     @Test
@@ -112,7 +112,7 @@ public class TransactionCommonTransferServiceTest implements IntegrationDevTest 
 
         Assertions.assertThrows(BusinessException.class,
                 () -> test(commonTransactionService::sameCurrencyTransfer,
-                        sameCurrencyTransferRequest()));
+                        absoluteTransferRequest()));
     }
 
     @Test
@@ -122,7 +122,7 @@ public class TransactionCommonTransferServiceTest implements IntegrationDevTest 
 
         Assertions.assertThrows(BusinessException.class,
                 () -> test(commonTransactionService::sameCurrencyTransfer,
-                        sameCurrencyTransferRequest()));
+                        absoluteTransferRequest()));
     }
 
 }

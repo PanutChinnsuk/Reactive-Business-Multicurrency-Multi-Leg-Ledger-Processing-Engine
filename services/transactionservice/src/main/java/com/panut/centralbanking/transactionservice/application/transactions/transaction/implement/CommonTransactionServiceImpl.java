@@ -1,5 +1,6 @@
 package com.panut.centralbanking.transactionservice.application.transactions.transaction.implement;
 
+import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.api.request.SameCurrencyTransferRequest;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.LedgerCode;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.TransferPipeline;
@@ -22,23 +23,24 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
     }
 
 
-    private PipelineTransferData requestToData(final SameCurrencyTransferRequest r) {
-        return new PipelineTransferData(r.getFromAccountId(), r.getToAccountId(), r.getAmount());
+    private PipelineTransferData requestToData(final AbsoluteTransferRequest r) {
+        return new PipelineTransferData(r.getPrincipalAccountId(),
+                r.getTargetAccountId(), r.getAmount());
     }
 
-    public Mono<TransactionCreationPipelineResult> sameCurrencyTransfer(final SameCurrencyTransferRequest r) {
+    public Mono<TransactionCreationPipelineResult> sameCurrencyTransfer(final AbsoluteTransferRequest r) {
         return transferPipeline
                 .transfer(requestToData(r).withSingleLedgerCode(LedgerCode.COMMON_TRANSFER),
                         TransactionType.TRANSFER);
     }
 
-    public Mono<TransactionCreationPipelineResult> sameCurrencyExpense(final SameCurrencyTransferRequest r) {
+    public Mono<TransactionCreationPipelineResult> sameCurrencyExpense(final AbsoluteTransferRequest r) {
         return transferPipeline
                 .transfer(requestToData(r).withSingleLedgerCode(LedgerCode.EXPENSE_TRANSFER),
                         TransactionType.ASSET_EXPENSE);
     }
 
-    public Mono<TransactionCreationPipelineResult> sameCurrencyAsset(final SameCurrencyTransferRequest r) {
+    public Mono<TransactionCreationPipelineResult> sameCurrencyAsset(final AbsoluteTransferRequest r) {
         return transferPipeline
                 .transfer(requestToData(r).withSingleLedgerCode(LedgerCode.ASSET_TRANSFER),
                         TransactionType.ASSET_EXPENSE);

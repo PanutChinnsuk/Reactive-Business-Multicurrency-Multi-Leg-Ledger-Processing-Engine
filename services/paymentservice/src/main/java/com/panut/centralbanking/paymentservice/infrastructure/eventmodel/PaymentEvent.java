@@ -1,7 +1,8 @@
 package com.panut.centralbanking.paymentservice.infrastructure.eventmodel;
 
 import com.panut.centralbanking.appR2dbccore.persistence.UUIDBasedStringEntity;
-import com.panut.centralbanking.paymentservice.core.KafkaWorker;
+
+import com.panut.centralbanking.appcore.kafka.topics.KafkaWorker;
 import com.panut.centralbanking.paymentservice.core.TopicType;
 import lombok.Builder;
 import lombok.Getter;
