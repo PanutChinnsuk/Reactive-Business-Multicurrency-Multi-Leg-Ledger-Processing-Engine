@@ -14,4 +14,13 @@ public class CustomerService {
     public static final String GET_ACTIVATION_CODE_METHOD = "/get-activation-user-code";
     public static final String GET_ACTIVATION_CODE_FULL_PATH = FullPath.loadBalancedOf(
             ID, GET_ACTIVATION_CODE_METHOD);
+
+
+    public static final String GET_USER_ID_FROM_CUSTOMER_ID_METHOD = "/info/get-user-id";
+    public static final String GET_USER_ID_FROM_CUSTOMER_ID_FULL_PATH = FullPath.loadBalancedOf(
+            ID, GET_USER_ID_FROM_CUSTOMER_ID_METHOD);
+
+    public static final String GET_CUSTOMER_ID_FROM_USER_ID_METHOD = "/info/get-customer-id";
+    public static final String GET_CUSTOMER_ID_FROM_USER_ID_FULL_PATH = FullPath.loadBalancedOf(
+            ID, GET_CUSTOMER_ID_FROM_USER_ID_METHOD);
 }

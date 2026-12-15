@@ -1,4 +1,4 @@
-package com.panut.centralbanking.securitygatewayservice.api.service.response;
+package com.panut.centralbanking.securitygatewayservice.api.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -14,10 +14,10 @@ import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping(InternalServiceMapping.API)
-public class CustomerUserActivationCodeController {
+public class CustomerUserActivationCodeServiceController {
     private final CustomerUserActivationCodeService customerUserActivationCodeService;
 
-    public CustomerUserActivationCodeController(CustomerUserActivationCodeService customerUserActivationCodeService) {
+    public CustomerUserActivationCodeServiceController(CustomerUserActivationCodeService customerUserActivationCodeService) {
         this.customerUserActivationCodeService = customerUserActivationCodeService;
     }
 

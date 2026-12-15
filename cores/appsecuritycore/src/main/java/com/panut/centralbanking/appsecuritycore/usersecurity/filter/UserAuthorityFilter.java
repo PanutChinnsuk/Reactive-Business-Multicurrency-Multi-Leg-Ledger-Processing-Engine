@@ -53,6 +53,10 @@ public class UserAuthorityFilter implements WebFilter, Ordered {
                                 String userId = CoreClaims
                                         .getValue(validated,
                                                 CoreClaims.USER_ID_CLAIM);
+                                String customerId = CoreClaims
+                                        .getValue(validated,
+                                                CoreClaims.CUSTOMER_ID_CLAIM);
+
                                 Long version = CoreClaims
                                         .getLongValue(validated,
                                                 CoreClaims.VERSION);
@@ -61,7 +65,8 @@ public class UserAuthorityFilter implements WebFilter, Ordered {
                                 return new UserPrincipal(userAuthorities, username)
                                         .withUserId(userId)
                                         .withSessionId(sessionId)
-                                        .withVersion(version);
+                                        .withVersion(version)
+                                        .withCustomerId(customerId);
                             })
                             .doOnNext(a -> log.debug("after CoreClaims.getCollection" +
                                     " and CoreClaims.getValue and constructed new UserPrincipal"))

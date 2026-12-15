@@ -12,6 +12,7 @@ import java.util.Objects;
 public class UserPrincipal implements UserDetails {
     private String sessionId;
     private String userId;
+    private String customerId;
     private String username;
     private Long version;
     private List<SimpleGrantedAuthority> grantedUserAuthorities;
@@ -27,7 +28,7 @@ public class UserPrincipal implements UserDetails {
                          String username) {
         Objects.requireNonNull(userAuthorities);
         Objects.requireNonNull(username);
-        Objects.requireNonNull(sessionId);
+
         toGrantedAuthority(userAuthorities);
         this.username = username;
     }
@@ -75,6 +76,13 @@ public class UserPrincipal implements UserDetails {
 
         return this;
     }
+
+    public UserPrincipal withCustomerId(final String customerId) {
+        this.customerId = customerId;
+
+        return this;
+    }
+
 
     public UserPrincipal withSessionId(final String sessionId) {
         this.sessionId = sessionId;

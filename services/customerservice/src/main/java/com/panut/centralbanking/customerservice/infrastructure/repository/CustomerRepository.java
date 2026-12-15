@@ -16,5 +16,17 @@ public interface CustomerRepository extends ReactiveCrudRepository
             """)
     Mono<String> findIdById(@Param("id") String id);
 
+    @Query("""
+            SELECT c.user_id FROM customers c
+            WHERE c.id = :id
+            """)
+    Mono<String> findUserIdFromId(@Param("id") String id);
+
+    @Query("""
+            SELECT c.id FROM customers c
+            WHERE c.user_id = :userId
+            """)
+    Mono<String> findIdFromUserId(@Param("userId") String userId);
+
 
 }

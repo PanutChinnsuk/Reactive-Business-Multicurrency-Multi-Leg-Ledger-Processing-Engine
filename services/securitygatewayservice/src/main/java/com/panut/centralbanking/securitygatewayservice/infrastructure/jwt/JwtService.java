@@ -2,7 +2,7 @@ package com.panut.centralbanking.securitygatewayservice.infrastructure.jwt;
 
 
 import com.panut.centralbanking.appsecuritycore.signature.jwt.CoreClaims;
-import com.panut.centralbanking.securitygatewayservice.api.service.request.CreateAccessRequest;
+import com.panut.centralbanking.securitygatewayservice.api.request.CreateAccessRequest;
 import com.panut.centralbanking.securitygatewayservice.infrastructure.jwt.property.AccessProperty;
 import com.panut.centralbanking.securitygatewayservice.infrastructure.jwt.property.result.Expiries;
 import com.panut.centralbanking.securitygatewayservice.infrastructure.jwt.property.SecurityProperty;
@@ -15,7 +15,6 @@ import reactor.core.scheduler.Schedulers;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
-import java.time.ZoneOffset;
 import java.util.Date;
 
 @Service
@@ -32,7 +31,8 @@ public class JwtService {
 
     public Mono<String> createAccess(final AccessSession access,
                                      final CreateAccessRequest r,
-                                     final Expiries expiries) {
+                                     final Expiries expiries,
+                                     final String customerId) {
         return Mono.defer(() -> {
             var secretKey = asSecretKey(securityProperty.getApiKey());
 
@@ -40,6 +40,7 @@ public class JwtService {
                     .expiration(Date.from(expiries.token()))
                     .id(access.getId())
                     .claim(CoreClaims.USER_ID_CLAIM, access.getUserId())
+                    .claim(CoreClaims.CUSTOMER_ID_CLAIM, customerId)
                     .claim(CoreClaims.USER_AUTHORITIES_CLAIM, r.getUserRoles())
                     .claim(CoreClaims.USER_NAME_CLAIM, r.getUsername())
                     .claim(CoreClaims.VERSION, access.getDefaultVersionValue())

@@ -19,6 +19,7 @@ app:
   security:
     core:
       securityMode: TEST
+      customerServiceKey: customerService
 
       mySecretKey: gatewaySecurityService
       apiKey: apiKey
