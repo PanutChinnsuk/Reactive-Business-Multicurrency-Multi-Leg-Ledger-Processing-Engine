@@ -32,6 +32,9 @@ public class RepositoryCleanUp {
 
 
     public void hardDelete(List<String> accountIds) {
+        if (accountIds.isEmpty())
+            return;
+
         balanceChangeTestRepository.deleteByAccountIdIn(accountIds).block();
 
         accountIds.forEach(id -> {
@@ -39,9 +42,11 @@ public class RepositoryCleanUp {
                     SeededDatabaseIdFlag.NONE).block();
             profileRepository.deleteById(id).block();
             balanceTestRepository.deleteById(id).block();
-            accountRepository.deleteById(id).block();
+
 
         });
+
+        accountRepository.deleteAllById(accountIds).block();
     }
 
 

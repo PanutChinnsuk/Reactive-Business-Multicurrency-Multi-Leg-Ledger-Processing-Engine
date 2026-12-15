@@ -1,0 +1,35 @@
+package com.panut.centralbanking.accountservice.api.controller.service;
+
+import com.panut.centralbanking.accountservice.api.request.GetAccountIdWithOwnershipRequest;
+import com.panut.centralbanking.accountservice.api.request.useronly.GetAccountIdFromNumbersRequest;
+import com.panut.centralbanking.accountservice.application.accounts.accountprofile.service.AccountProfileQueryService;
+import com.panut.centralbanking.appcore.servicemaps.InternalServiceMapping;
+import com.panut.centralbanking.appcore.servicemaps.map.AccountService;
+import com.panut.centralbanking.appsecuritycore.servicesecurity.aspect.annotations.ServiceHasAuthorityExpectsMono;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Mono;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping(InternalServiceMapping.API)
+public class AccountsTransferServiceController {
+    private final AccountProfileQueryService accountProfileQueryService;
+
+    public AccountsTransferServiceController(AccountProfileQueryService accountProfileQueryService) {
+        this.accountProfileQueryService = accountProfileQueryService;
+    }
+
+
+    @ServiceHasAuthorityExpectsMono(AccountService.GET_ACCOUNT_IDS_FROM_NUMBERS_METHOD)
+    @PostMapping(AccountService.GET_ACCOUNT_IDS_FROM_NUMBERS_METHOD)
+    public Mono<Map<String,String>> getAccountIdsFromNumbers(
+            @RequestBody @Valid GetAccountIdFromNumbersRequest r,
+            @RequestBody @Valid GetAccountIdWithOwnershipRequest rOwnership) {
+        return accountProfileQueryService.getAccountIdsFromNumber(r, rOwnership);
+    }
+}

@@ -11,9 +11,12 @@ import reactor.core.publisher.Mono;
 @Service
 public class AccountProfileCreateService {
     private final AccountProfileRepositoryManager manager;
+    private final AccountNumberGenerator accountNumberGenerator;
 
-    public AccountProfileCreateService(AccountProfileRepositoryManager manager) {
+    public AccountProfileCreateService(AccountProfileRepositoryManager manager,
+                                       AccountNumberGenerator accountNumberGenerator) {
         this.manager = manager;
+        this.accountNumberGenerator = accountNumberGenerator;
     }
 
 
@@ -23,6 +26,7 @@ public class AccountProfileCreateService {
                 .accountId(accountId)
                 .accountType(data.getAccountType())
                 .accountCurrency(data.getCurrencyCode())
+                .accountNumber(accountNumberGenerator.simple())
                 .build())
                 .doOnSuccess(a -> log.info("Created account profile."))
                 .doOnError(error -> log.error("Failed to create account " +

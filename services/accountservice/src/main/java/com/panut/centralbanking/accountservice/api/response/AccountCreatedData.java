@@ -24,6 +24,7 @@ public class AccountCreatedData {
     private CurrencyCode accountCurrency;
     private AccountType accountType;
     private AccountStatus accountStatus;
+    private String accountNumber;
 
     private BigDecimal balance;
     private BigDecimal reserve;
@@ -46,6 +47,7 @@ public class AccountCreatedData {
             this.accountCurrency = accountProfile.getAccountCurrency();
             this.accountType = accountProfile.getAccountType();
             this.accountStatus = accountProfile.getAccountStatus();
+            this.accountNumber = accountProfile.getAccountNumber();
 
             return Mono.just(this);
         });

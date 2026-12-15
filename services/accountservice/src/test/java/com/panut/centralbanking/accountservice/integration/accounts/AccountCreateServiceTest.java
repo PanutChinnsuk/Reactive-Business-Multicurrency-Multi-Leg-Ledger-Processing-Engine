@@ -49,8 +49,6 @@ public class AccountCreateServiceTest implements IntegrationDevTest {
 
     @AfterAll
     public void cleanUp() {
-        if (accountId == null) return;;
-
         cleanRepo.hardDelete(accountId);
     }
 
@@ -67,6 +65,7 @@ public class AccountCreateServiceTest implements IntegrationDevTest {
         Assertions.assertEquals(AccountStatus.ACTIVE,
                 data.getAccountStatus(),
                 "Default account status != AccountStatus.ACTIVE");
+        Assertions.assertNotNull(data.getAccountNumber());
 
         accountId = data.getAccountId();
     }

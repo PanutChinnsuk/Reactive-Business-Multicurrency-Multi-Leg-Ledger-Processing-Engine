@@ -24,14 +24,19 @@ public class AccountProfile extends VersionedUUIDStringEntity {
     @Column("status")
     private AccountStatus accountStatus;
 
+    @Column("account_number")
+    private String accountNumber;
+
 
     @Builder
     public AccountProfile(String accountId,
                           CurrencyCode accountCurrency,
-                          AccountType accountType) {
+                          AccountType accountType,
+                          String accountNumber) {
         this.accountCurrency = accountCurrency;
         this.accountType = accountType;
         this.accountStatus = AccountStatus.ACTIVE;
+        this.accountNumber = accountNumber;
         setInsert(accountId);
     }
 }

@@ -28,4 +28,12 @@ public class AccountService {
             ID, GET_PROCESSED_BALANCE_CHANGE_EVENT_METHOD);
 
 
+
+
+    public static final String GET_ACCOUNT_IDS_FROM_NUMBERS_METHOD = "/info/ids-from-numbers";
+    public static final String GET_ACCOUNT_IDS_FROM_NUMBERS_FULL_PATH = FullPath.loadBalancedOf(
+            ID, GET_ACCOUNT_IDS_FROM_NUMBERS_METHOD);
+
+
+
 }

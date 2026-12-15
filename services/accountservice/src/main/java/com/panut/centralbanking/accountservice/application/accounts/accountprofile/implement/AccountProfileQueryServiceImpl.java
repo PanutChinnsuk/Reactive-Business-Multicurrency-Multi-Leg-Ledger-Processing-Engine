@@ -1,0 +1,47 @@
+package com.panut.centralbanking.accountservice.application.accounts.accountprofile.implement;
+
+import com.panut.centralbanking.accountservice.api.request.GetAccountIdWithOwnershipRequest;
+import com.panut.centralbanking.accountservice.api.request.useronly.GetAccountIdFromNumbersRequest;
+import com.panut.centralbanking.accountservice.application.accounts.accountprofile.service.AccountProfileQueryService;
+import com.panut.centralbanking.accountservice.infrastructure.repository.AccountProfileRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
+
+import java.util.Map;
+
+@Slf4j
+@Service
+public class AccountProfileQueryServiceImpl implements AccountProfileQueryService {
+    private final AccountProfileRepository accountProfileRepository;
+
+    public AccountProfileQueryServiceImpl(AccountProfileRepository accountProfileRepository) {
+        this.accountProfileRepository = accountProfileRepository;
+    }
+
+
+    @Override
+    public Mono<Map<String,String>> getAccountIdsFromNumber(
+            final GetAccountIdFromNumbersRequest r,
+            final GetAccountIdWithOwnershipRequest rOwnership) {
+        return accountProfileRepository.getIdsFromAccountNumbers(r.getAccountNumbers())
+                .collectMap(ap -> ap.getAccountNumber(),
+                        ap -> ap.getId())
+                .flatMap(map -> accountProfileRepository
+                        .getPrincipalId(rOwnership.getPrincipalCustomerId(),
+                                rOwnership.getAccountNumber())
+                        .map(principalId -> {
+
+                            map.put(rOwnership.getAccountNumber(), principalId);
+
+                            return map;
+                        })
+                )
+                .doOnSuccess(a ->
+                        log.info("Successfully get account ids from numbers and principal for" +
+                                "payment transfer via account numbers."))
+                .doOnError(err ->
+                        log.error("Failed to get account ids from numbers, {}",
+                                err.getLocalizedMessage()));
+    }
+}
