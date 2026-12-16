@@ -1,5 +1,7 @@
 package com.panut.centralbanking.transactionservice.application.transactions.transaction.implement;
 
+import com.panut.centralbanking.appcore.common.response.CommonResult;
+import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
 import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.api.request.BaseBuyForeignTransferRequest;
 import com.panut.centralbanking.transactionservice.api.request.ForeignBuyBaseTransferRequest;
@@ -9,6 +11,7 @@ import com.panut.centralbanking.transactionservice.application.transactions.pipe
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.ForeignBuyBaseTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.FxTransactionService;
+import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.TransferServiceWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,11 +24,14 @@ import java.math.BigDecimal;
 public class FxTransactionServiceImpl implements FxTransactionService {
     private final FxTransferPipeline fxTransferPipeline;
     private final InternalAccountQueryServiceController internalAccountService;
+    private final TransferServiceWrapper transferServiceWrapper;
 
     public FxTransactionServiceImpl(FxTransferPipeline fxTransferPipeline,
-                                    InternalAccountQueryServiceController internalAccountService) {
+                                    InternalAccountQueryServiceController internalAccountService,
+                                    TransferServiceWrapper transferServiceWrapper) {
         this.fxTransferPipeline = fxTransferPipeline;
         this.internalAccountService = internalAccountService;
+        this.transferServiceWrapper = transferServiceWrapper;
     }
 
     private ForeignBuyBaseTransferData foreignBuyBaseTransferData(final AbsoluteTransferRequest r) {
@@ -41,24 +47,38 @@ public class FxTransactionServiceImpl implements FxTransactionService {
     }
 
     @Override
-    public Mono<TransactionCreationPipelineResult> foreignBuyBase(final AbsoluteTransferRequest r) {
+    public Mono<CommonResult<TransactionCreationPipelineResult>> foreignBuyBase(
+            final AbsoluteTransferRequest r,
+            final OperationSecurityRequest securityRequest) {
         return internalAccountService.getFxInternalAccounts()
                 .map(internalAccounts -> {
                     return foreignBuyBaseTransferData(r)
                             .withInternalFxProfitAccountId(internalAccounts.getFxProfitInternalAccountId())
                             .withInternalFxClearingAccountId(internalAccounts.getFxClearingInternalAccountId());
                 })
-                .flatMap(fxTransferPipeline::foreignBuyBase);
+                .flatMap(request ->
+                        transferServiceWrapper.answer(
+                                fxTransferPipeline::foreignBuyBase,
+                                request,
+                                securityRequest
+                        ));
     }
 
     @Override
-    public Mono<TransactionCreationPipelineResult> baseBuyForeign(final AbsoluteTransferRequest r) {
+    public Mono<CommonResult<TransactionCreationPipelineResult>> baseBuyForeign(
+            final AbsoluteTransferRequest r,
+            final OperationSecurityRequest securityRequest) {
         return internalAccountService.getFxInternalAccounts()
                 .map(internalAccounts -> {
                     return baseBuyForeignTransferData(r)
                             .withInternalCollectorAccountId(internalAccounts.getFxProfitInternalAccountId())
                             .withInternalClearingAccountId(internalAccounts.getFxClearingInternalAccountId());
                 })
-                .flatMap(fxTransferPipeline::baseBuyForeign);
+                .flatMap(request ->
+                        transferServiceWrapper.answer(
+                                fxTransferPipeline::baseBuyForeign,
+                                request,
+                                securityRequest
+                        ));
     }
 }

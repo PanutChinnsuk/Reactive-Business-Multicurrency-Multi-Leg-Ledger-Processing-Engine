@@ -30,14 +30,14 @@ public class IdempotencyService {
 
 
 
-    public Mono<Void> setIdempotency(final String idempotencyKey,
-                                     final Object any) {
+    public <T>Mono<T> setIdempotency(final String idempotencyKey,
+                                     final T any) {
         return repository
                 .save(TransactionServiceIdempotency.builder()
                         .idempotencyKey(idempotencyKey)
                         .content(JsonHelper.objectToContent(any))
                         .build())
-                .then();
+                .thenReturn(any);
     }
 
 

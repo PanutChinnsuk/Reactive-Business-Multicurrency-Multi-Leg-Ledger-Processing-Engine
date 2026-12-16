@@ -3,6 +3,8 @@ package com.panut.centralbanking.transactionservice.application.kafkalistener.pa
 
 import com.panut.centralbanking.appcore.kafka.topics.KafkaWorkerConstant;
 import com.panut.centralbanking.appcore.kafka.topics.SharedKafkaTopics;
+import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
+import com.panut.centralbanking.appsecuritycore.operationsecurity.aspect.annotations.parameteridentity.OperationKeyRequest;
 import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.application.idempotency.IdempotencyService;
 import com.panut.centralbanking.transactionservice.application.kafkalistener.paymentservice.data.PaymentEvent;
@@ -56,35 +58,28 @@ public class PaymentEventListenerHandler {
     }
 
     public Mono<Void> defaultMethod(final PaymentEvent paymentEvent) {
-        return idempotencyService
-                .isProcessed(paymentEvent.getId())
-                .flatMap(processed -> {
-                    if (processed) {
-                        log.info("already processed");
-                        return Mono.just("Success");
-                    }
-
-
-
-
-                    var topicType = paymentEvent.getTopicType();
-                    var request = AbsoluteTransferRequest.fromPaymentEvent(paymentEvent);
+        return Mono.just(paymentEvent)
+                .flatMap(event -> {
+                    var topicType = event.getTopicType();
+                    var request = AbsoluteTransferRequest.fromPaymentEvent(event);
+                    var idempotency = new OperationSecurityRequest(null);
+                    idempotency.setIdempotencyKey(event.getId());
 
                     return switch (topicType) {
                         case BASE_TO_FOREIGN -> fxTransactionService
-                                .baseBuyForeign(request);
+                                .baseBuyForeign(request, idempotency);
                         case FOREIGN_TO_BASE -> fxTransactionService
-                                .foreignBuyBase(request);
+                                .foreignBuyBase(request, idempotency);
                         case FOREIGN_TO_FOREIGN -> fxToFxTransactionService
-                                .foreignToForeign(request);
+                                .foreignToForeign(request, idempotency);
                         case SAME_CURRENCY_TRANSFER -> commonTransactionService
-                                .sameCurrencyTransfer(request);
+                                .sameCurrencyTransfer(request, idempotency);
                         case SAME_CURRENCY_EXPENSE -> commonTransactionService
-                                .sameCurrencyExpense(request);
+                                .sameCurrencyExpense(request, idempotency);
                         case SAME_CURRENCY_ASSET -> commonTransactionService
-                                .sameCurrencyAsset(request);
+                                .sameCurrencyAsset(request, idempotency);
                         case OVERDRAFT -> overdraftTransactionService
-                                .transferOverdraft(request.toOverdraft());
+                                .transferOverdraft(request.toOverdraft(), idempotency);
                         case null, default -> Mono.empty();
                     };
                 }).then();

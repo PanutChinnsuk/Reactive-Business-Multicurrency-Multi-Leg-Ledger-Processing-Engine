@@ -2,6 +2,7 @@ package com.panut.centralbanking.transactionservice.application.transactions.pip
 
 import com.panut.centralbanking.appcore.exceptions.BusinessException;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.LedgerCode;
+import com.panut.centralbanking.transactionservice.core.TransactionType;
 import lombok.Data;
 import lombok.Getter;
 import reactor.core.publisher.Mono;
@@ -27,6 +28,8 @@ public class PipelineTransferData implements AbstractPipelineTransferData{
 
     private Set<String> accountIdSet = new HashSet<>();
 
+    private TransactionType transactionType;
+
     public PipelineTransferData(String fromAccountId,
                                 String toAccountId,
                                 BigDecimal amount) {
@@ -42,6 +45,12 @@ public class PipelineTransferData implements AbstractPipelineTransferData{
 
     public PipelineTransferData withToAccountLedgerCode(final LedgerCode ledgerCode) {
         this.toAccountLedgerCode = ledgerCode;
+        return this;
+    }
+
+    public PipelineTransferData withTransactionType(final TransactionType transactionType) {
+        this.transactionType = transactionType;
+
         return this;
     }
 

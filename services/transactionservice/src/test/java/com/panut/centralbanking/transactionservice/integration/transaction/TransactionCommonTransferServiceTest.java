@@ -1,7 +1,9 @@
 package com.panut.centralbanking.transactionservice.integration.transaction;
 
+import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appcore.exceptions.BusinessException;
 import com.panut.centralbanking.appcore.integrationtest.SeededDatabase;
+import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
 import com.panut.centralbanking.transactionservice.IntegrationDevTest;
 import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.api.service.account.AccountServiceController;
@@ -21,6 +23,8 @@ import reactor.core.publisher.Mono;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -58,11 +62,15 @@ public class TransactionCommonTransferServiceTest implements IntegrationDevTest 
 
 
 
-    private void test(Function<AbsoluteTransferRequest, Mono<TransactionCreationPipelineResult>> f,
-                      AbsoluteTransferRequest r) {
+    private void test(
+            BiFunction<AbsoluteTransferRequest, OperationSecurityRequest,
+                                Mono<CommonResult<TransactionCreationPipelineResult>>> f,
+            AbsoluteTransferRequest r,
+            OperationSecurityRequest sr) {
 
 
-        TransactionCreationPipelineResult result = f.apply(r).block();
+        TransactionCreationPipelineResult result = f.apply(r, sr).block()
+                .getOptionalBody();
 
         List<TransactionLine> afterResult = transactionLineTestRepository
                 .findByTransactionId(result.getTransactionId()).collectList()
@@ -84,25 +92,36 @@ public class TransactionCommonTransferServiceTest implements IntegrationDevTest 
                 DataBuilder.validAccountsInfo(), accountServiceController);
     }
 
+    private OperationSecurityRequest operationSecurityRequest() {
+        var req = new OperationSecurityRequest();
+
+        req.setIdempotencyKey(UUID.randomUUID().toString());
+
+        return req;
+    }
+
     @Test
     public void shouldAllowedSameCurrencyTransfer() {
         accountServiceControllerReturnValid();
         test(commonTransactionService::sameCurrencyTransfer,
-                absoluteTransferRequest());
+                absoluteTransferRequest(),
+                operationSecurityRequest());
     }
 
     @Test
     public void shouldAllowedSameCurrencyExpense() {
         accountServiceControllerReturnValid();
         test(commonTransactionService::sameCurrencyExpense,
-                absoluteTransferRequest());
+                absoluteTransferRequest(),
+                operationSecurityRequest());
     }
 
     @Test
     public void shouldAllowedSameCurrencyAsset() {
         accountServiceControllerReturnValid();
         test(commonTransactionService::sameCurrencyAsset,
-                absoluteTransferRequest());
+                absoluteTransferRequest(),
+                operationSecurityRequest());
     }
 
     @Test
@@ -112,7 +131,8 @@ public class TransactionCommonTransferServiceTest implements IntegrationDevTest 
 
         Assertions.assertThrows(BusinessException.class,
                 () -> test(commonTransactionService::sameCurrencyTransfer,
-                        absoluteTransferRequest()));
+                        absoluteTransferRequest(),
+                        operationSecurityRequest()));
     }
 
     @Test
@@ -122,7 +142,8 @@ public class TransactionCommonTransferServiceTest implements IntegrationDevTest 
 
         Assertions.assertThrows(BusinessException.class,
                 () -> test(commonTransactionService::sameCurrencyTransfer,
-                        absoluteTransferRequest()));
+                        absoluteTransferRequest(),
+                        operationSecurityRequest()));
     }
 
 }

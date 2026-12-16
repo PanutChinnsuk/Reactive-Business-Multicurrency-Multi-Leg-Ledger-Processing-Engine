@@ -2,6 +2,7 @@ package com.panut.centralbanking.transactionservice.integration.transaction.list
 
 import com.panut.centralbanking.appcore.integrationtest.SeededDatabase;
 import com.panut.centralbanking.appcore.kafka.topics.KafkaWorker;
+import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
 import com.panut.centralbanking.transactionservice.IntegrationDevTest;
 import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.api.service.account.AccountServiceController;
@@ -45,6 +46,9 @@ public class PaymentEventListenerHandlerTest implements IntegrationDevTest {
     @MockitoSpyBean
     private AccountServiceController accountServiceController;
 
+    @MockitoSpyBean
+    private TransferPipeline transferPipeline;
+
 
 
     private PaymentEvent paymentEvent() {
@@ -66,7 +70,8 @@ public class PaymentEventListenerHandlerTest implements IntegrationDevTest {
 
 
         verify(commonTransactionService)
-                .sameCurrencyAsset(any(AbsoluteTransferRequest.class));
+                .sameCurrencyAsset(any(AbsoluteTransferRequest.class),
+                        any(OperationSecurityRequest.class));
     }
 
     @Test
@@ -94,8 +99,8 @@ public class PaymentEventListenerHandlerTest implements IntegrationDevTest {
 
         try {paymentEventListener.defaultMethod(event).block();}catch (Exception e) {};
 
-        verify(commonTransactionService, times(0))
-                .sameCurrencyAsset(any(AbsoluteTransferRequest.class));
+        verify(transferPipeline, times(0))
+                .transfer(any(PipelineTransferData.class));
 
     }
 }

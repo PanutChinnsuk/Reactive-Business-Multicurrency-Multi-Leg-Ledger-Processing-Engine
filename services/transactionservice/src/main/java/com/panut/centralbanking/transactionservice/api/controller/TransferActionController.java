@@ -1,5 +1,6 @@
 package com.panut.centralbanking.transactionservice.api.controller;
 
+import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.aspect.annotations.ValidateMatchedOperationKeyExpectsMono;
 import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
@@ -44,68 +45,68 @@ public class TransferActionController {
 
     @PostMapping("/same-currency")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<TransactionCreationPipelineResult> sameCurrency(
+    public Mono<CommonResult<TransactionCreationPipelineResult>> sameCurrency(
            @RequestBody @Valid final OperationSecurityRequest securityRequest,
            @RequestBody @Valid final AbsoluteTransferRequest r) {
-        return commonTransactionService.sameCurrencyTransfer(r);
+        return commonTransactionService.sameCurrencyTransfer(r, securityRequest);
     }
 
     @PostMapping("/same-currency-asset")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<TransactionCreationPipelineResult> sameCurrencyAsset(
+    public Mono<CommonResult<TransactionCreationPipelineResult>> sameCurrencyAsset(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
-        return commonTransactionService.sameCurrencyAsset(r);
+        return commonTransactionService.sameCurrencyAsset(r, securityRequest);
     }
 
     @PostMapping("/same-currency-expense")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<TransactionCreationPipelineResult> sameCurrencyExpense(
+    public Mono<CommonResult<TransactionCreationPipelineResult>> sameCurrencyExpense(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
-        return commonTransactionService.sameCurrencyExpense(r);
+        return commonTransactionService.sameCurrencyExpense(r, securityRequest);
     }
 
     @PostMapping("/foreign-to-base")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<TransactionCreationPipelineResult> foreignToBase(
+    public Mono<CommonResult<TransactionCreationPipelineResult>> foreignToBase(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
-        return fxTransactionService.foreignBuyBase(r);
+        return fxTransactionService.foreignBuyBase(r, securityRequest);
     }
 
     @PostMapping("/base-to-foreign")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<TransactionCreationPipelineResult> baseToForeign(
+    public Mono<CommonResult<TransactionCreationPipelineResult>> baseToForeign(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
-        return fxTransactionService.baseBuyForeign(r);
+        return fxTransactionService.baseBuyForeign(r, securityRequest);
     }
 
     @PostMapping("/foreign-to-foreign")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<TransactionCreationPipelineResult> foreignToForeign(
+    public Mono<CommonResult<TransactionCreationPipelineResult>> foreignToForeign(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
-        return fxToFxTransactionService.foreignToForeign(r);
+        return fxToFxTransactionService.foreignToForeign(r, securityRequest);
     }
 
     @PostMapping("/overdraft")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<TransactionCreationPipelineResult> overdraf(
+    public Mono<CommonResult<TransactionCreationPipelineResult>> overdraf(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final OverdraftTransferRequest r) {
         return overdraftTransactionService.transferOverdraft(
-                AbsoluteTransferRequest.fromOverdraft(r)
+                AbsoluteTransferRequest.fromOverdraft(r), securityRequest
         );
     }
 
     @PostMapping("/internal")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<TransactionCreationPipelineResult> internal(
+    public Mono<CommonResult<TransactionCreationPipelineResult>> internal(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final InternalLinearTransferRequest r) {
         return internalLinearTransactionService
-                .linear(r);
+                .linear(r, securityRequest);
     }
 }

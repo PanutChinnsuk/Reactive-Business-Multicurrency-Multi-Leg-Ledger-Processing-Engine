@@ -43,8 +43,7 @@ public class TransferPipeline {
     }
 
 
-    public Mono<TransactionCreationPipelineResult> transfer(final PipelineTransferData data,
-                                                            final TransactionType transactionType) {
+    public Mono<TransactionCreationPipelineResult> transfer(final PipelineTransferData data) {
         return repository.getAccountsInfoForTransaction(data)
                 .doOnNext(a -> log.info(
                         "After calling account service from business pipeline repository"))
@@ -56,7 +55,7 @@ public class TransferPipeline {
                 .doOnNext(a -> log.info(
                         "Validated response info from account service"))
                 .flatMap(response ->
-                        v1Module.defaultTransferChain(response, data, transactionType))
+                        v1Module.defaultTransferChain(response, data, data.getTransactionType()))
                 .doOnNext(a -> log.info(
                         "Before passing to transaction register pipeline"))
                 .flatMap(transactionRegisterPipeline::register)
