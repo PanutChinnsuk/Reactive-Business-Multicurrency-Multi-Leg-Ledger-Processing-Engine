@@ -22,7 +22,7 @@ The worker architecture is designed to be extensible, allowing additional worker
 
 For example, high stakes operation that have conflicts will go through this coordinated worker:
 
-<img src="../../draws/img/worker/actionworker.jpg" width="1150">
+<img src="../../draws/img/worker/actionworker.jpg" width="600">
 
 However, low stakes operation such as creating a fresh new transaction, will not called to any important workers to prevent unnecessary reliance or waiting queues.
 
@@ -33,7 +33,7 @@ The scheduler supports an adjustable scheduling offset to stagger execution acro
 
 Simply as: 
 
-<img src="../../draws/img/worker/schedulerinstance.jpg" width="1250">
+<img src="../../draws/img/worker/schedulerinstance.jpg" width="600">
 
 This approach provides additional control over automated execution timing, particularly in distributed deployments where multiple instances of the same service may be running.
 
@@ -46,11 +46,11 @@ Additionally, worker coordinated operations follow the same principle, ensuring 
 
 Example for users/customers cycle of Payment Service:
 
-<img src="../../draws/img/worker/idempotency2.jpg" width="1000">
+<img src="../../draws/img/worker/idempotency2.jpg" width="600">
 
 and finally, Payment Service to Transaction Service:
 
-<img src="../../draws/img/worker/idempotency3.jpg" width="1000">
+<img src="../../draws/img/worker/idempotency3.jpg" width="600">
 
 ---
 
