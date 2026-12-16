@@ -45,8 +45,12 @@ public class JsonHelper {
 
             return new CommonResult<>(result);
         }catch (Exception e) {
-            return CommonResult.defaultSuccess("Successful Operation.");
+            return defaultSuccess();
         }
+    }
+
+    private static CommonResult defaultSuccess() {
+        return CommonResult.defaultSuccess("Successful Operation, but could not get previous result.");
     }
 
 

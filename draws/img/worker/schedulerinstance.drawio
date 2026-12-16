@@ -1,0 +1,34 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="9RyYf63oKR0dsj_eSTnP">
+    <mxGraphModel dx="933" dy="615" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="eRPjxPmsMhynl_yDwNQP-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Service Instance A" vertex="1">
+          <mxGeometry height="60" width="684" x="242" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="eRPjxPmsMhynl_yDwNQP-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Schedule Worker A (1 Minute Offset)" vertex="1">
+          <mxGeometry height="60" width="220" x="242" y="232" as="geometry" />
+        </mxCell>
+        <mxCell id="eRPjxPmsMhynl_yDwNQP-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Schedule Worker B (3 Minutes Offset)" vertex="1">
+          <mxGeometry height="60" width="220" x="474" y="232" as="geometry" />
+        </mxCell>
+        <mxCell id="eRPjxPmsMhynl_yDwNQP-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Schedule Worker C (5 Minutes Offset)" vertex="1">
+          <mxGeometry height="60" width="220" x="706" y="232" as="geometry" />
+        </mxCell>
+        <mxCell id="eRPjxPmsMhynl_yDwNQP-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Service Instance B" vertex="1">
+          <mxGeometry height="60" width="684" x="242" y="345" as="geometry" />
+        </mxCell>
+        <mxCell id="eRPjxPmsMhynl_yDwNQP-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Schedule Worker A (8 Minute Offset)" vertex="1">
+          <mxGeometry height="60" width="220" x="242" y="419" as="geometry" />
+        </mxCell>
+        <mxCell id="eRPjxPmsMhynl_yDwNQP-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Schedule Worker B (12 Minutes Offset)" vertex="1">
+          <mxGeometry height="60" width="220" x="474" y="419" as="geometry" />
+        </mxCell>
+        <mxCell id="eRPjxPmsMhynl_yDwNQP-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Schedule Worker C (15 Minutes Offset)" vertex="1">
+          <mxGeometry height="60" width="220" x="706" y="419" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
