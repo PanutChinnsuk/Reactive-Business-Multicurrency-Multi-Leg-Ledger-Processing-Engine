@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
 @Data
 @NoArgsConstructor
@@ -24,9 +25,23 @@ public class AbsoluteTransferRequest {
     @Positive
     private BigDecimal amount;
 
-    public AbsoluteTransferRequest fromPaymentEvent(final PaymentEvent paymentEvent) {
+    public static AbsoluteTransferRequest fromPaymentEvent(final PaymentEvent paymentEvent) {
         return new AbsoluteTransferRequest(paymentEvent.getPrincipalAccountId(),
                 paymentEvent.getTargetAccountId(),
                 paymentEvent.getAmount());
+    }
+
+    public static AbsoluteTransferRequest fromOverdraft(final OverdraftTransferRequest r) {
+        return new AbsoluteTransferRequest(r.getAccountId(), null,
+                r.getAmount());
+    }
+
+    public AbsoluteTransferRequest toOverdraft() {
+        this.targetAccountId = null;
+
+        Objects.requireNonNull(this.principalAccountId);
+        Objects.requireNonNull(this.amount);
+
+        return this;
     }
 }

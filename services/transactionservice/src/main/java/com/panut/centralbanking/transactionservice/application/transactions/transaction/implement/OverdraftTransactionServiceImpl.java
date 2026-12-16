@@ -1,5 +1,6 @@
 package com.panut.centralbanking.transactionservice.application.transactions.transaction.implement;
 
+import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.api.request.ForeignToForeignTransferRequest;
 import com.panut.centralbanking.transactionservice.api.request.OverdraftTransferRequest;
 import com.panut.centralbanking.transactionservice.api.service.internalaccount.InternalAccountQueryServiceController;
@@ -25,14 +26,14 @@ public class OverdraftTransactionServiceImpl implements OverdraftTransactionServ
         this.internalAccountService = internalAccountService;
     }
 
-    private OverdraftTransferData overdraftTransferData(final OverdraftTransferRequest r) {
-        return new OverdraftTransferData(r.getAccountId(),
+    private OverdraftTransferData overdraftTransferData(final AbsoluteTransferRequest r) {
+        return new OverdraftTransferData(r.getPrincipalAccountId(),
                 r.getAmount());
     }
 
     @Override
     public Mono<TransactionCreationPipelineResult> transferOverdraft(
-            final OverdraftTransferRequest r) {
+            final AbsoluteTransferRequest r) {
         return internalAccountService.getFxInternalAccounts()
                 .map(internalAccounts -> {
                     return overdraftTransferData(r)

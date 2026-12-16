@@ -65,13 +65,10 @@ public class PaymentEventListenerHandler {
                     }
 
 
-                    var fromAccountId = paymentEvent.getPrincipalAccountId();
-                    var toAccountId = paymentEvent.getTargetAccountId();
-                    var amount = paymentEvent.getAmount();
+
 
                     var topicType = paymentEvent.getTopicType();
-                    var request = new AbsoluteTransferRequest(
-                            fromAccountId, toAccountId, amount);
+                    var request = AbsoluteTransferRequest.fromPaymentEvent(paymentEvent);
 
                     return switch (topicType) {
                         case BASE_TO_FOREIGN -> fxTransactionService
@@ -86,6 +83,8 @@ public class PaymentEventListenerHandler {
                                 .sameCurrencyExpense(request);
                         case SAME_CURRENCY_ASSET -> commonTransactionService
                                 .sameCurrencyAsset(request);
+                        case OVERDRAFT -> overdraftTransactionService
+                                .transferOverdraft(request.toOverdraft());
                         case null, default -> Mono.empty();
                     };
                 }).then();
