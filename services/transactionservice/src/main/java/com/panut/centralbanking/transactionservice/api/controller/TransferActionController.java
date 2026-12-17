@@ -10,6 +10,8 @@ import com.panut.centralbanking.transactionservice.application.idempotency.Idemp
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.*;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -42,71 +44,90 @@ public class TransferActionController {
         this.internalLinearTransactionService = internalLinearTransactionService;
     }
 
+    public ResponseEntity<CommonResult<TransactionCreationPipelineResult>>
+    wrapResponseEntity(final CommonResult<TransactionCreationPipelineResult> any) {
+        return new ResponseEntity<>(any, HttpStatus.OK);
+    }
 
     @PostMapping("/same-currency")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<CommonResult<TransactionCreationPipelineResult>> sameCurrency(
+    public Mono<ResponseEntity<CommonResult<TransactionCreationPipelineResult>>>
+    sameCurrency(
            @RequestBody @Valid final OperationSecurityRequest securityRequest,
            @RequestBody @Valid final AbsoluteTransferRequest r) {
-        return commonTransactionService.sameCurrencyTransfer(r, securityRequest);
+        return commonTransactionService.sameCurrencyTransfer(r, securityRequest)
+                .map(this::wrapResponseEntity);
     }
 
     @PostMapping("/same-currency-asset")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<CommonResult<TransactionCreationPipelineResult>> sameCurrencyAsset(
+    public Mono<ResponseEntity<CommonResult<TransactionCreationPipelineResult>>>
+    sameCurrencyAsset(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
-        return commonTransactionService.sameCurrencyAsset(r, securityRequest);
+        return commonTransactionService.sameCurrencyAsset(r, securityRequest)
+                .map(this::wrapResponseEntity);
     }
 
     @PostMapping("/same-currency-expense")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<CommonResult<TransactionCreationPipelineResult>> sameCurrencyExpense(
+    public Mono<ResponseEntity<CommonResult<TransactionCreationPipelineResult>>>
+    sameCurrencyExpense(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
-        return commonTransactionService.sameCurrencyExpense(r, securityRequest);
+        return commonTransactionService.sameCurrencyExpense(r, securityRequest)
+                .map(this::wrapResponseEntity);
     }
 
     @PostMapping("/foreign-to-base")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<CommonResult<TransactionCreationPipelineResult>> foreignToBase(
+    public Mono<ResponseEntity<CommonResult<TransactionCreationPipelineResult>>>
+    foreignToBase(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
-        return fxTransactionService.foreignBuyBase(r, securityRequest);
+        return fxTransactionService.foreignBuyBase(r, securityRequest)
+                .map(this::wrapResponseEntity);
     }
 
     @PostMapping("/base-to-foreign")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<CommonResult<TransactionCreationPipelineResult>> baseToForeign(
+    public Mono<ResponseEntity<CommonResult<TransactionCreationPipelineResult>>>
+    baseToForeign(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
-        return fxTransactionService.baseBuyForeign(r, securityRequest);
+        return fxTransactionService.baseBuyForeign(r, securityRequest)
+                .map(this::wrapResponseEntity);
     }
 
     @PostMapping("/foreign-to-foreign")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<CommonResult<TransactionCreationPipelineResult>> foreignToForeign(
+    public Mono<ResponseEntity<CommonResult<TransactionCreationPipelineResult>>>
+    foreignToForeign(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
-        return fxToFxTransactionService.foreignToForeign(r, securityRequest);
+        return fxToFxTransactionService.foreignToForeign(r, securityRequest)
+                .map(this::wrapResponseEntity);
     }
 
     @PostMapping("/overdraft")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<CommonResult<TransactionCreationPipelineResult>> overdraf(
+    public Mono<ResponseEntity<CommonResult<TransactionCreationPipelineResult>>>
+    overdraf(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final OverdraftTransferRequest r) {
         return overdraftTransactionService.transferOverdraft(
                 AbsoluteTransferRequest.fromOverdraft(r), securityRequest
-        );
+        ).map(this::wrapResponseEntity);
     }
 
     @PostMapping("/internal")
     @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")
-    public Mono<CommonResult<TransactionCreationPipelineResult>> internal(
+    public Mono<ResponseEntity<CommonResult<TransactionCreationPipelineResult>>>
+    internal(
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final InternalLinearTransferRequest r) {
         return internalLinearTransactionService
-                .linear(r, securityRequest);
+                .linear(r, securityRequest)
+                .map(this::wrapResponseEntity);
     }
 }
