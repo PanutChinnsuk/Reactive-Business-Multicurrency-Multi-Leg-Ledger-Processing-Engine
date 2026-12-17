@@ -1,4 +1,4 @@
-package com.panut.centralbanking.securitygatewayservice.api.controller;
+package com.panut.centralbanking.securitygatewayservice.api.controller.service;
 
 import com.panut.centralbanking.appcore.servicemaps.InternalServiceMapping;
 import com.panut.centralbanking.appcore.servicemaps.map.SecurityGatewayService;
@@ -15,10 +15,10 @@ import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping(InternalServiceMapping.API)
-public class AccessSessionController {
+public class AccessSessionServiceController {
     private final AccessSessionService accessSessionService;
 
-    public AccessSessionController(AccessSessionService accessSessionService) {
+    public AccessSessionServiceController(AccessSessionService accessSessionService) {
         this.accessSessionService = accessSessionService;
     }
 

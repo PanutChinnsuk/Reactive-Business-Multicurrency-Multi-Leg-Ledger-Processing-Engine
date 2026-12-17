@@ -1,3 +1,20 @@
+server:
+  port: 8039
+
 spring:
   application:
     name: authenticationservice
+
+app:
+  security:
+    core:
+      securityMode: TEST
+
+      userServiceKey: userService
+      securityGatewayServiceKey: securityGatewayService
+      apiKey: apiKey
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8500/eureka/
