@@ -46,11 +46,11 @@ Additionally, worker coordinated operations follow the same principle, ensuring 
 
 Example for users/customers cycle of Payment Service:
 
-<img src="../../draws/img/worker/idempotency2.jpg" width="600">
+<img src="../../draws/img/worker/idempotency2.jpg" width="400">
 
 and finally, Payment Service to Transaction Service:
 
-<img src="../../draws/img/worker/idempotency3.jpg" width="600">
+<img src="../../draws/img/worker/idempotency3.jpg" width="400">
 
 ---
 

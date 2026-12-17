@@ -1,5 +1,6 @@
 package com.panut.centralbanking.userservice;
 
+import com.panut.centralbanking.appsecuritycore.encoder.BCrypts;
 import com.panut.centralbanking.userservice.infrastructure.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;

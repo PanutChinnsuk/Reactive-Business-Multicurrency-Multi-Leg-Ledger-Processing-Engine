@@ -19,7 +19,7 @@
         <mxCell id="eRPjxPmsMhynl_yDwNQP-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Service Instance B" vertex="1">
           <mxGeometry height="60" width="684" x="242" y="345" as="geometry" />
         </mxCell>
-        <mxCell id="eRPjxPmsMhynl_yDwNQP-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Schedule Worker A (8 Minute Offset)" vertex="1">
+        <mxCell id="eRPjxPmsMhynl_yDwNQP-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Schedule Worker A (8 Minutes Offset)" vertex="1">
           <mxGeometry height="60" width="220" x="242" y="419" as="geometry" />
         </mxCell>
         <mxCell id="eRPjxPmsMhynl_yDwNQP-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Schedule Worker B (12 Minutes Offset)" vertex="1">

@@ -14,6 +14,7 @@ import com.panut.centralbanking.transactionservice.application.kafkalistener.pay
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.TransferPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.PipelineTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
+import com.panut.centralbanking.transactionservice.application.transactions.transaction.implement.CommonTransactionServiceImpl;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.CommonTransactionService;
 import com.panut.centralbanking.transactionservice.core.TransactionType;
 import com.panut.centralbanking.transactionservice.core.kafkaprocessor.TopicType;
@@ -41,7 +42,7 @@ public class PaymentEventListenerHandlerTest implements IntegrationDevTest {
     private IdempotencyService idempotencyService;
 
     @MockitoSpyBean
-    private CommonTransactionService commonTransactionService;
+    private CommonTransactionServiceImpl commonTransactionService;
 
     @MockitoSpyBean
     private AccountServiceController accountServiceController;
@@ -89,6 +90,7 @@ public class PaymentEventListenerHandlerTest implements IntegrationDevTest {
         StepVerifier.create(paymentEventListener.defaultMethod(event))
                 .verifyComplete();
     }
+
 
     @Test
     public void shouldNotProcess() {
