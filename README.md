@@ -39,7 +39,6 @@ Rather than treating financial transactions as simple balance updates, the syste
 4. [Financial Ledger & Accounting](docs/FinancialLedgerAccounting/FinancialOverview.md)
    - [4.1 Double-Entry Bookkeeping](docs/FinancialLedgerAccounting/EntryBookkeepingHandling.md)
    - [4.2 Immutable Ledger Entries](docs/FinancialLedgerAccounting/LedgerEntries.md)
-   - [4.3 Accounting Invariants & Ledger Balancing](docs/FinancialLedgerAccounting/InvariantAndBalancingHandling.md)
 5. [Transaction Lifecycle Management](docs/TransactionLifecycleManagement/LifecycleOverview.md)
    - [5.1 Transaction State Management](docs/TransactionLifecycleManagement/TransactionStateHandling.md)
    - [5.2 Cancellation & Reversal Operations](docs/TransactionLifecycleManagement/ReversalCancellationHandling.md)
