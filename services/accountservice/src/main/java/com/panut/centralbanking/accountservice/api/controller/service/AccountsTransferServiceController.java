@@ -1,7 +1,8 @@
 package com.panut.centralbanking.accountservice.api.controller.service;
 
 import com.panut.centralbanking.accountservice.api.request.GetAccountIdWithOwnershipRequest;
-import com.panut.centralbanking.accountservice.api.request.useronly.GetAccountIdFromNumbersRequest;
+import com.panut.centralbanking.accountservice.api.request.serviceonly.GetAccountIdFromNumbersRequest;
+import com.panut.centralbanking.accountservice.api.request.wrapper.GetAccountIdsFromNumbersRequestsWrapper;
 import com.panut.centralbanking.accountservice.application.accounts.accountprofile.service.AccountProfileQueryService;
 import com.panut.centralbanking.appcore.servicemaps.InternalServiceMapping;
 import com.panut.centralbanking.appcore.servicemaps.map.AccountService;
@@ -28,8 +29,9 @@ public class AccountsTransferServiceController {
     @ServiceHasAuthorityExpectsMono(AccountService.GET_ACCOUNT_IDS_FROM_NUMBERS_METHOD)
     @PostMapping(AccountService.GET_ACCOUNT_IDS_FROM_NUMBERS_METHOD)
     public Mono<Map<String,String>> getAccountIdsFromNumbers(
-            @RequestBody @Valid GetAccountIdFromNumbersRequest r,
-            @RequestBody @Valid GetAccountIdWithOwnershipRequest rOwnership) {
-        return accountProfileQueryService.getAccountIdsFromNumber(r, rOwnership);
+            @RequestBody @Valid GetAccountIdsFromNumbersRequestsWrapper r) {
+        return accountProfileQueryService.getAccountIdsFromNumber(r
+                .getGetAccountIdFromNumbersRequest(),
+                r.getGetAccountIdWithOwnershipRequest());
     }
 }

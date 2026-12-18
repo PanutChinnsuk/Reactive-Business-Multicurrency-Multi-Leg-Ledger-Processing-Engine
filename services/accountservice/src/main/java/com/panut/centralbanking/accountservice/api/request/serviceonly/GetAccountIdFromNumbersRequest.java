@@ -1,4 +1,4 @@
-package com.panut.centralbanking.accountservice.api.request.useronly;
+package com.panut.centralbanking.accountservice.api.request.serviceonly;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

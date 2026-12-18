@@ -35,7 +35,7 @@ public class PaymentEvent extends UUIDBasedStringEntity {
     @Column("created_at")
     private LocalDateTime createdAt;
 
-
+    @Builder
     public PaymentEvent(String principalAccountId,
                         String targetAccountId,
                         BigDecimal amount,

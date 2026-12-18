@@ -8,7 +8,6 @@ spring:
 
     bootstrap-servers: localhost:9092
 
-
   application:
     name: paymentservice
 
@@ -17,6 +16,13 @@ spring:
     username: root
     password: a11211121A_
 
+app:
+  security:
+    core:
+      securityMode: TEST
+
+      accountServiceKey: accountService
+      apiKey: apiKey
 
 eureka:
   client:

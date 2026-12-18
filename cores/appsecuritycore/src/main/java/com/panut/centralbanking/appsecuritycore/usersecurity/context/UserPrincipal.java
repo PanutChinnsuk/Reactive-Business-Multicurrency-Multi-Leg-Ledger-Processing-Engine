@@ -113,4 +113,8 @@ public class UserPrincipal implements UserDetails {
     public Long getVersion() {
         return version;
     }
+
+    public String getCustomerId() {
+        return customerId;
+    }
 }

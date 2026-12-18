@@ -2,7 +2,7 @@ package com.panut.centralbanking.accountservice.integration.accounts;
 
 import com.panut.centralbanking.accountservice.IntegrationDevTest;
 import com.panut.centralbanking.accountservice.api.request.GetAccountIdWithOwnershipRequest;
-import com.panut.centralbanking.accountservice.api.request.useronly.GetAccountIdFromNumbersRequest;
+import com.panut.centralbanking.accountservice.api.request.serviceonly.GetAccountIdFromNumbersRequest;
 import com.panut.centralbanking.accountservice.application.accounts.accountprofile.service.AccountProfileQueryService;
 import com.panut.centralbanking.accountservice.infrastructure.model.AccountProfile;
 import com.panut.centralbanking.accountservice.infrastructure.repository.AccountRepository;
