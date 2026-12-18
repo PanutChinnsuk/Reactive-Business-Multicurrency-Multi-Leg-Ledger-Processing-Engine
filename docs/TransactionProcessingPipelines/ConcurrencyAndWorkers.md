@@ -26,6 +26,8 @@ For example, high stakes operation that have conflicts will go through this coor
 
 However, low stakes operation such as creating a fresh new transaction, will not called to any important workers to prevent unnecessary reliance or waiting queues.
 
+---
+
 **Scheduled Worker Coordination**
 
 For automated operations involving cross service coordination, such as the scheduled interaction between the Transaction Service and Account Service, the system uses a scheduler with configurable execution offsets.
@@ -36,6 +38,8 @@ Simply as:
 <img src="../../draws/img/worker/schedulerinstance.jpg" width="600">
 
 This approach provides additional control over automated execution timing, particularly in distributed deployments where multiple instances of the same service may be running.
+
+---
 
 **Idempotent Operation Execution**
 

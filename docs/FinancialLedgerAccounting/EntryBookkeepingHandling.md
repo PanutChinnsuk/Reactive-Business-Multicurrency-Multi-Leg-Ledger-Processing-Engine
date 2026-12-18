@@ -15,6 +15,8 @@ For a typical transfer between two asset accounts, the accounting representation
 
 The system records both entries under the same transaction, preserving their relationship and allowing the financial movement to be traced back to its originating transaction.
 
+---
+
 ### Transaction-to-Ledger Representation
 
 Before a transaction can proceed into its actual lifecycle, the system constructs and validates its complete set of ledger entries. Every transaction must satisfy the double entry accounting requirements before being allowed to proceed, regardless of its transaction type, currency configuration, or processing topology.
@@ -32,6 +34,8 @@ When the financial movements cannot be balanced solely through the participating
 
 This ensures that the original transaction amounts remain the source of truth, while every resulting ledger entry maintains an explicit accounting relationship with the other entries in the transaction.
 
+---
+
 ### Ledger Balancing Before Lifecycle Execution
 
 Ledger balancing is enforced to transaction lifecycle execution rather than being treated as a corrective operation after financial movements have been processed.
@@ -47,3 +51,7 @@ This enforcement ensures that:
 - The same accounting requirements apply to simple transfers, foreign exchange operations, and complex multi-leg transactions.
 
 By enforcing these requirements at the transaction processing level, the system maintains accounting consistency across all supported transaction topologies.
+
+---
+
+> **[To Table of Contents](../../README.md)**
