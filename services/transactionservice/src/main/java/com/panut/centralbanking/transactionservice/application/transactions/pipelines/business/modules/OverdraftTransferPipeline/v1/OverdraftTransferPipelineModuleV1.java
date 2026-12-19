@@ -58,45 +58,35 @@ class OverdraftTransferChain {
 
 
     public Mono<OverdraftTransferChain> ledgerAccountId(final String ledgerAccountId) {
-        return Mono.defer(() -> {
-            this.ledgerAccountId = ledgerAccountId;
+        this.ledgerAccountId = ledgerAccountId;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
     public Mono<OverdraftTransferChain> latestConversion(final FxRateGetResponse latestConversion) {
-        return Mono.defer(() -> {
-            this.possibleLatestConversion = latestConversion;
+        this.possibleLatestConversion = latestConversion;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
     public Mono<OverdraftTransferChain> transaction(final TransactionProfile transaction) {
-        return Mono.defer(() -> {
-            this.possibleOfTransaction = transaction;
+        this.possibleOfTransaction = transaction;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
     public Mono<OverdraftTransferChain> fxDirectionContent(
             final TransactionMultiFxDirectionContent fxDirectionContent) {
-        return Mono.defer(() -> {
-            this.possibleFxDirectionContent = fxDirectionContent;
+        this.possibleFxDirectionContent = fxDirectionContent;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
     public Mono<OverdraftTransferChain> possibleClearingAccounts(
             final GetFxInternalAccountResponse clearingAccounts) {
-        return Mono.defer(() -> {
-            this.possibleClearingAccounts = clearingAccounts;
+        this.possibleClearingAccounts = clearingAccounts;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
 

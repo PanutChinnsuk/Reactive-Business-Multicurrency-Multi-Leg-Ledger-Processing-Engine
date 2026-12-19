@@ -22,31 +22,25 @@ public class FxToFxPipelineChain {
 
     public Mono<FxToFxPipelineChain> fxRateMultiGetExplictedResponse(
             final FxRateMultiGetExplictedResponse fxRateMultiGetExplictedResponse) {
-        return Mono.defer(() -> {
-            this.fxRateMultiGetExplictedResponse = fxRateMultiGetExplictedResponse;
+        this.fxRateMultiGetExplictedResponse = fxRateMultiGetExplictedResponse;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
 
     public Mono<FxToFxPipelineChain> ledgerCodeMap(final Map<String, String> ledgerCodeMap) {
-        return Mono.defer(() -> {
-            this.ledgerCodeMap = ledgerCodeMap;
+        this.ledgerCodeMap = ledgerCodeMap;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
 
 
     public Mono<FxToFxPipelineChain> accountsInfoForTransactionResponse
             (final GetAccountsInfoForTransactionResponse getAccountsInfoForTransactionResponse) {
-        return Mono.defer(() -> {
-            this.getAccountsInfoForTransactionResponse = getAccountsInfoForTransactionResponse;
+        this.getAccountsInfoForTransactionResponse = getAccountsInfoForTransactionResponse;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
 

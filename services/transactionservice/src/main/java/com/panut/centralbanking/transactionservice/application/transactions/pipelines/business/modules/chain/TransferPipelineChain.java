@@ -17,35 +17,27 @@ public class TransferPipelineChain {
 
 
     public Mono<TransferPipelineChain> fxRateGetLatestResponse(final FxRateGetResponse fxRateGetResponse) {
-        return Mono.defer(() -> {
-            this.fxRateGetResponse = fxRateGetResponse;
+        this.fxRateGetResponse = fxRateGetResponse;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
     public Mono<TransferPipelineChain> ledgerCodeMap(final Map<String, String> ledgerCodeMap) {
-        return Mono.defer(() -> {
-            this.ledgerCodeMap = ledgerCodeMap;
+        this.ledgerCodeMap = ledgerCodeMap;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
     public Mono<TransferPipelineChain> fxRateData(final FxRateData fxRateData) {
-        return Mono.defer(() -> {
-            this.fxRateData = fxRateData;
+        this.fxRateData = fxRateData;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
     public Mono<TransferPipelineChain> accountsInfoForTransactionResponse
             (final GetAccountsInfoForTransactionResponse getAccountsInfoForTransactionResponse) {
-        return Mono.defer(() -> {
-            this.getAccountsInfoForTransactionResponse = getAccountsInfoForTransactionResponse;
+        this.getAccountsInfoForTransactionResponse = getAccountsInfoForTransactionResponse;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 }

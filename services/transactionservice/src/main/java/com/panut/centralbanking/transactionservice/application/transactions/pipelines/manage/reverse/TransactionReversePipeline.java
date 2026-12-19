@@ -59,42 +59,34 @@ class ReversingChain {
     private Set<CurrencyCode> usingQuoteCurrencies;
 
     public Mono<ReversingChain> contentResult(final ContentResult contentResult) {
-        return Mono.defer(() -> {
-            this.contentResult = contentResult;
+        this.contentResult = contentResult;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
 
     public Mono<ReversingChain> fxRateData(final FxRateData fxRateData) {
-        return Mono.defer(() -> {
-            this.fxRateData = fxRateData;
+        this.fxRateData = fxRateData;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
 
     public Mono<ReversingChain> accountsInfo(final GetAccountsInfoForTransactionResponse accountsInfo) {
-        return Mono.defer(() -> {
-            this.accountsInfo = accountsInfo;
-            this.usingQuoteCurrencies = accountsInfo.getQuoteCurrencies();
+        this.accountsInfo = accountsInfo;
+        this.usingQuoteCurrencies = accountsInfo.getQuoteCurrencies();
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
     public Mono<ReversingChain> transactionLines(final List<TransactionLine> transactionLines) {
-        return Mono.defer(() -> {
-            this.transactionLines = transactionLines;
-            this.usingAccountIds = transactionLines
-                    .stream()
-                    .map(TransactionLine::getAccountId)
-                    .collect(Collectors.toSet());
+        this.transactionLines = transactionLines;
+        this.usingAccountIds = transactionLines
+                .stream()
+                .map(TransactionLine::getAccountId)
+                .collect(Collectors.toSet());
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 }
 

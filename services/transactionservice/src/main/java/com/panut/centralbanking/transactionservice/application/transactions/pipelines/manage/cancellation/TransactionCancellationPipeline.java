@@ -48,41 +48,35 @@ class CancellationChain {
 
 
     public Mono<CancellationChain> eventMap(final List<OptimizedBalanceChangeEvent> events) {
-        return Mono.defer(() -> {
-            events.forEach(event -> {
-                String key = event.getAccountId();
+        events.forEach(event -> {
+            String key = event.getAccountId();
 
-                MapListSorter.sortMapList(eventMap,
-                        key, event);
+            MapListSorter.sortMapList(eventMap,
+                    key, event);
 
-                eventIds.add(event.getId());
+            eventIds.add(event.getId());
 
-                if (event.getBalanceChangeType().requiredTransactionOverdraftContent())
-                    this.requiredTransactionOverdraftContext = true;
-            });
-
-            log.info("after sortMapList, eventMap size: {}",
-                    eventMap.size());
-
-            return Mono.just(this);
+            if (event.getBalanceChangeType().requiredTransactionOverdraftContent())
+                this.requiredTransactionOverdraftContext = true;
         });
+
+        log.info("after sortMapList, eventMap size: {}",
+                eventMap.size());
+
+        return Mono.just(this);
     }
 
     public Mono<CancellationChain> processedEventIds(final Set<String> processedEventIds) {
-        return Mono.defer(() -> {
-            this.processedEventIds = processedEventIds;
+        this.processedEventIds = processedEventIds;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
     public Mono<CancellationChain> possibleOverdraftContents(
             final Map<String, List<String>> possibleOverdraftContents) {
-        return Mono.defer(() -> {
-            this.possibleOverdraftContents = possibleOverdraftContents;
+        this.possibleOverdraftContents = possibleOverdraftContents;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
     public void addReversing(final List<BalanceChangeEvent> balanceChangeEvents) {

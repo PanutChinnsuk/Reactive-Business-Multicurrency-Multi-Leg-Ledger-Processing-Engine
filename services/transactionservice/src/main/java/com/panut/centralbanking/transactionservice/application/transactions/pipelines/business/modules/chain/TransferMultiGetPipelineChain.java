@@ -87,77 +87,70 @@ public class TransferMultiGetPipelineChain {
 
 
     public Mono<TransferMultiGetPipelineChain> fxRateMultiGetResponse(final FxRateMultiGetExplictedResponse fxRateMultiGetResponse) {
-        return Mono.defer(() -> {
-            Objects.requireNonNull(fxRateMultiGetResponse.getFxRateMap());
+        Objects.requireNonNull(fxRateMultiGetResponse.getFxRateMap());
 
-            if (getAccountsInfoForTransactionResponse == null)
-                return Mono.error(
-                        () -> new SystemMisused(
-                                "getAccountsInfoForTransactionResponse required before fxRateMultiGetResponse"
-                        )
-                );
+        if (getAccountsInfoForTransactionResponse == null)
+            return Mono.error(
+                    () -> new SystemMisused(
+                            "getAccountsInfoForTransactionResponse required before fxRateMultiGetResponse"
+                    )
+            );
 
-            this.fxRateMultiGetResponse = fxRateMultiGetResponse;
+        this.fxRateMultiGetResponse = fxRateMultiGetResponse;
 
-            var map = fxRateMultiGetResponse.getFxRateMap();
-            log.info("fxRateMulti map size: {}, quotes: {}", map.size(),
-                    map.keySet());
+        var map = fxRateMultiGetResponse.getFxRateMap();
+        log.info("fxRateMulti map size: {}, quotes: {}", map.size(),
+                map.keySet());
 
-            if (map.size() == 1) {
-                possibleSingleFxRate = map
-                        .values().stream().findFirst().get();
+        if (map.size() == 1) {
+            possibleSingleFxRate = map
+                    .values().stream().findFirst().get();
 
-                log.info("mutilGet fx rate response size is 1, mapping possibleSingleFxRate, null? {}",
-                        possibleSingleFxRate == null);
-            }
+            log.info("mutilGet fx rate response size is 1, mapping possibleSingleFxRate, null? {}",
+                    possibleSingleFxRate == null);
+        }
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
     public Mono<TransferMultiGetPipelineChain> ledgerCodeMap(final Map<String, String> ledgerCodeMap) {
-        return Mono.defer(() -> {
-            this.ledgerCodeMap = ledgerCodeMap;
+        this.ledgerCodeMap = ledgerCodeMap;
 
-            return Mono.just(this);
-        });
+        return Mono.just(this);
     }
 
 
 
     public Mono<TransferMultiGetPipelineChain> accountsInfoForTransactionResponse
             (final GetAccountsInfoForTransactionResponse getAccountsInfoForTransactionResponse) {
-        return Mono.defer(() -> {
-            this.getAccountsInfoForTransactionResponse = getAccountsInfoForTransactionResponse;
+        this.getAccountsInfoForTransactionResponse = getAccountsInfoForTransactionResponse;
 
-            return Mono.just(this);
-        });
+
+        return Mono.just(this);
     }
 
     public Mono<TransferMultiGetPipelineChain> customAccountTransferDataMap
             (final List<CustomAccountTransferData> customAccountTransferData) {
-        return Mono.defer(() -> {
-            this.customAccountTransferDataMap = customAccountTransferData
-                    .stream()
-                    .collect(Collectors.toMap(
-                            data -> {
-                                String optionalUniqueIndentityKey = data
-                                        .getOptionalUniqueIdentityKey();
+        this.customAccountTransferDataMap = customAccountTransferData
+                .stream()
+                .collect(Collectors.toMap(
+                        data -> {
+                            String optionalUniqueIndentityKey = data
+                                    .getOptionalUniqueIdentityKey();
 
-                                if (optionalUniqueIndentityKey != null) {
-                                    log.info("customAccountTransferDataMap set key as " +
-                                            optionalUniqueIndentityKey);
-                                    return optionalUniqueIndentityKey;
-                                }
+                            if (optionalUniqueIndentityKey != null) {
+                                log.info("customAccountTransferDataMap set key as " +
+                                        optionalUniqueIndentityKey);
+                                return optionalUniqueIndentityKey;
+                            }
 
-                                
-                                return data.getAccountId() +
-                                        globalCounter.incrementAndGet();
-                            },
-                            Function.identity()
-                    ));
 
-            return Mono.just(this);
-        });
+                            return data.getAccountId() +
+                                    globalCounter.incrementAndGet();
+                        },
+                        Function.identity()
+                ));
+
+        return Mono.just(this);
     }
 }
