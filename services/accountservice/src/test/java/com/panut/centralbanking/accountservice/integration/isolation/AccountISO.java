@@ -48,10 +48,12 @@ public class AccountISO {
 
 
     public AccountBalance accountBalance(Account account,
-                                         BigDecimal balance) {
+                                         BigDecimal balance,
+                                         BigDecimal overdrafted) {
        var accB = AccountBalance.builder()
                .accountId(account.getId())
                .balance(balance)
+               .overdrafted(overdrafted)
                .build();
 
        return balanceTestRepository.save(accB).block();
@@ -60,7 +62,15 @@ public class AccountISO {
 
     public Account accountWithBalance(BigDecimal balance) {
         var acc = account();
-        accountBalance(acc, balance);
+        accountBalance(acc, balance, BigDecimal.ZERO);
+
+        return acc;
+    }
+
+    public Account accountWithBalanceWithOverdrafted(BigDecimal balance,
+                                                     BigDecimal overdrafted) {
+        var acc = account();
+        accountBalance(acc, balance, overdrafted);
 
         return acc;
     }

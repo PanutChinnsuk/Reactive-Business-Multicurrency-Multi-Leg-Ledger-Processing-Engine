@@ -58,11 +58,19 @@ public class AccountOverdraft extends VersionedUUIDStringEntity {
         setInsert();
     }
 
+    public AccountOverdraft withTransactionId(final String transactionId) {
+        this.transactionId = transactionId;
+
+        return this;
+    }
+
     public AccountOverdraft withTransactionLineId(final String transactionLineId) {
         this.transactionLineId = transactionLineId;
 
         return this;
     }
+
+
 
     public AccountOverdraft paid(final BigDecimal amount) {
         this.paid = this.paid.add(amount);

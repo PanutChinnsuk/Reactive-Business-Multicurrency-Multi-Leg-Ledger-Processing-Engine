@@ -36,13 +36,21 @@ public class AccountBalance extends VersionedUUIDStringEntity {
 
     @Builder
     public AccountBalance(String accountId,
-                          BigDecimal balance) {
+                          BigDecimal balance,
+                          BigDecimal overdrafted) {
+        var optionalOverdrafted = overdrafted == null
+                ? BigDecimal.ZERO
+                : overdrafted;
+
         this.balance = balance;
         this.reserve = BigDecimal.ZERO;
-        this.overdrafted = BigDecimal.ZERO;
-        this.ledger = balance.add(reserve);
+        this.overdrafted = optionalOverdrafted;
+
+        this.ledger = balance.add(reserve).subtract(optionalOverdrafted);
         setInsert(accountId);
     }
+
+
 
     public boolean compare(final AccountBalance another) {
         boolean balanceMatched = this.balance

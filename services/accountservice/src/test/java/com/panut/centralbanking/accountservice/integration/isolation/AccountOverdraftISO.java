@@ -32,6 +32,22 @@ public class AccountOverdraftISO {
         ).block();
     }
 
+    public AccountOverdraft accountOverdraft(Account account,
+                                             BigDecimal amount,
+                                             BigDecimal paid,
+                                             String transactionId,
+                                             String transactionLineId) {
+        return repository.save(AccountOverdraft.builder()
+                .accountId(account.getId())
+                .overdraftedAt(LocalDateTime.now())
+                .amount(amount)
+                .paid(paid)
+                .transactionId(transactionId)
+                .transactionLineId(transactionLineId)
+                .build()
+        ).block();
+    }
+
     public Account twiceOverdrafted(BigDecimal block1,
                                     BigDecimal block2,
                                     BigDecimal availableBalance) {

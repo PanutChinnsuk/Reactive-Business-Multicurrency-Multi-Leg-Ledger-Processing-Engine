@@ -7,6 +7,8 @@ import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.math.BigDecimal;
+import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Set;
@@ -35,4 +37,13 @@ public interface AccountBalanceRepository
             """)
     Flux<AccountBalance> getTransactionAccountBalances
             (@Param("accountIds") Collection<String> accountIds);
+
+    @Query("""
+            SELECT ab.overdrafted FROM account_balances ab
+            JOIN accounts a ON
+            a.customer_id = :customerId AND a.id = ab.id
+            WHERE ab.id = :accountId
+            """)
+    Mono<BigDecimal> justOverdrafted(@Param("customerId") String currentCustomerId,
+                                        @Param("accountId") String currentAccountId);
 }
