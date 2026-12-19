@@ -5,8 +5,10 @@ import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appcore.exceptions.BusinessException;
 import com.panut.centralbanking.appcore.servicemaps.map.AccountService;
 import com.panut.centralbanking.transactionservice.api.service.account.request.GetAccountsInfoForTransactionRequest;
+import com.panut.centralbanking.transactionservice.api.service.account.request.OverdraftLookupRequest;
 import com.panut.centralbanking.transactionservice.api.service.account.request.VerifyAccountsStateRequest;
 import com.panut.centralbanking.transactionservice.api.service.account.response.GetAccountsInfoForTransactionResponse;
+import com.panut.centralbanking.transactionservice.api.service.account.response.OverdraftLookupResponse;
 import io.github.resilience4j.bulkhead.Bulkhead;
 import io.github.resilience4j.bulkhead.BulkheadRegistry;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
@@ -84,6 +86,22 @@ public class AccountServiceController {
                 .transformDeferred(CircuitBreakerOperator.of(breaker))
                 .transformDeferred(RetryOperator.of(retry));
     }
+
+
+    public Mono<OverdraftLookupResponse> lookupOverdraft(
+            final OverdraftLookupRequest r) {
+        return Retrieves.doRequest(accountServiceWebClient,
+                        AccountService.LOOKUP_OVERDRAFTS_FULL_PATH,
+                        r,
+                        BusinessException.class,
+                        LOG_NAME + "lookupOverdraft",
+                        OverdraftLookupResponse.class)
+                .transformDeferred(BulkheadOperator.of(bulkHead))
+                .transformDeferred(RateLimiterOperator.of(rateLimiter))
+                .transformDeferred(CircuitBreakerOperator.of(breaker))
+                .transformDeferred(RetryOperator.of(retry));
+    }
+
 
 
 }

@@ -1,4 +1,4 @@
-package com.panut.centralbanking.transactionservice.api.controller;
+package com.panut.centralbanking.transactionservice.api.controller.action;
 
 import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping("/action/transaction")
+@RequestMapping("/action/v1")
 @PreAuthorize("hasAnyAuthority('ADMIN')")
 public class TransferActionController {
     private final IdempotencyService idempotencyService;
@@ -116,7 +116,7 @@ public class TransferActionController {
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final OverdraftTransferRequest r) {
         return overdraftTransactionService.transferOverdraft(
-                AbsoluteTransferRequest.fromOverdraft(r), securityRequest
+                r, securityRequest
         ).map(this::wrapResponseEntity);
     }
 

@@ -1,5 +1,6 @@
 package com.panut.centralbanking.transactionservice.api.request;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.panut.centralbanking.transactionservice.application.kafkalistener.paymentservice.data.PaymentEvent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -25,16 +26,14 @@ public class AbsoluteTransferRequest {
     @Positive
     private BigDecimal amount;
 
+
+
     public static AbsoluteTransferRequest fromPaymentEvent(final PaymentEvent paymentEvent) {
         return new AbsoluteTransferRequest(paymentEvent.getPrincipalAccountId(),
                 paymentEvent.getTargetAccountId(),
                 paymentEvent.getAmount());
     }
 
-    public static AbsoluteTransferRequest fromOverdraft(final OverdraftTransferRequest r) {
-        return new AbsoluteTransferRequest(r.getAccountId(), null,
-                r.getAmount());
-    }
 
     public AbsoluteTransferRequest toOverdraft() {
         this.targetAccountId = null;
@@ -44,4 +43,6 @@ public class AbsoluteTransferRequest {
 
         return this;
     }
+
+
 }

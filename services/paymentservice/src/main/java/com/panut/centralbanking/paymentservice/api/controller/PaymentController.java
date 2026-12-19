@@ -26,13 +26,55 @@ public class PaymentController {
         this.paymentService = paymentService;
     }
 
+    private ResponseEntity<CommonResult<PaymentResponse>> wrap(
+            final CommonResult<PaymentResponse> any
+    ) {
+        return new ResponseEntity<>(any, HttpStatus.OK);
+    }
 
     @PostMapping("/same-currency")
     public Mono<ResponseEntity<CommonResult<PaymentResponse>>> sameCurrency(
             @RequestBody @Valid PaymentRequest r) {
         return paymentService.payment(r, TopicType.SAME_CURRENCY_TRANSFER)
-                .map(result ->
-                        new ResponseEntity<>(result, HttpStatus.OK));
+                .map(this::wrap);
+    }
+
+    @PostMapping("/same-currency-asset")
+    public Mono<ResponseEntity<CommonResult<PaymentResponse>>> sameCurrencyAsset(
+            @RequestBody @Valid PaymentRequest r) {
+        return paymentService.payment(r, TopicType.SAME_CURRENCY_ASSET)
+                .map(this::wrap);
+    }
+
+    @PostMapping("/same-currency-expense")
+    public Mono<ResponseEntity<CommonResult<PaymentResponse>>> sameCurrencyExpense(
+            @RequestBody @Valid PaymentRequest r) {
+        return paymentService.payment(r, TopicType.SAME_CURRENCY_EXPENSE)
+                .map(this::wrap);
+    }
+
+    @PostMapping("/foreign-to-foreign")
+    public Mono<ResponseEntity<CommonResult<PaymentResponse>>>
+    foreignToForeign(
+            @RequestBody @Valid PaymentRequest r) {
+        return paymentService.payment(r, TopicType.FOREIGN_TO_FOREIGN)
+                .map(this::wrap);
+    }
+
+    @PostMapping("/foreign-to-base")
+    public Mono<ResponseEntity<CommonResult<PaymentResponse>>>
+    foreignToBase(
+            @RequestBody @Valid PaymentRequest r) {
+        return paymentService.payment(r, TopicType.FOREIGN_TO_BASE)
+                .map(this::wrap);
+    }
+
+    @PostMapping("/base-to-foreign")
+    public Mono<ResponseEntity<CommonResult<PaymentResponse>>>
+    baseToForeign(
+            @RequestBody @Valid PaymentRequest r) {
+        return paymentService.payment(r, TopicType.BASE_TO_FOREIGN)
+                .map(this::wrap);
     }
 
 }

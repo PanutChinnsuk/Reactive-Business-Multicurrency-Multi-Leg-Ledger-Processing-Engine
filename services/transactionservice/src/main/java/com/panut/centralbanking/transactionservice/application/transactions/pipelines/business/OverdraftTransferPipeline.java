@@ -6,6 +6,7 @@ import com.panut.centralbanking.transactionservice.api.service.account.request.G
 import com.panut.centralbanking.transactionservice.api.service.fxRate.FxRateServiceController;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.OverdraftTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.OverdraftTransferPipeline.v1.OverdraftTransferPipelineModuleV1;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.repository.BusinessPipelineRepository;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -16,19 +17,20 @@ import reactor.core.publisher.Mono;
 public class OverdraftTransferPipeline {
     private final AccountServiceController accountServiceController;
     private final OverdraftTransferPipelineModuleV1 v1Module;
+    private final BusinessPipelineRepository repository;
 
     public OverdraftTransferPipeline(AccountServiceController accountServiceController,
-                                     OverdraftTransferPipelineModuleV1 v1Module) {
+                                     OverdraftTransferPipelineModuleV1 v1Module,
+                                     BusinessPipelineRepository repository) {
         this.accountServiceController = accountServiceController;
         this.v1Module = v1Module;
+        this.repository = repository;
     }
 
 
     public Mono<TransactionCreationPipelineResult> transferOverdraft(
             final OverdraftTransferData data) {
-        return accountServiceController.getAccountsInfoForTransaction(
-                new GetAccountsInfoForTransactionRequest(data.asAccountIds()))
-                .doOnNext(a -> log.info("get accounts info"))
+        return repository.getAccountsInfoForTransaction(data)
                 .map(info -> info.compact()
                         .sort()
                         .expectedSize(data.getFixedSize())

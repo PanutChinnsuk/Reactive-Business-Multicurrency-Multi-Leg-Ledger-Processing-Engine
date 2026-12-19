@@ -6,13 +6,17 @@ import com.panut.centralbanking.appcurrencycore.CurrencyCode;
 import com.panut.centralbanking.transactionservice.IntegrationDevTest;
 import com.panut.centralbanking.transactionservice.api.service.account.AccountServiceController;
 import com.panut.centralbanking.transactionservice.api.service.account.request.GetAccountsInfoForTransactionRequest;
+import com.panut.centralbanking.transactionservice.api.service.account.request.OverdraftLookupRequest;
 import com.panut.centralbanking.transactionservice.api.service.account.response.GetAccountsInfoForTransactionResponse;
+import com.panut.centralbanking.transactionservice.api.service.account.response.OverdraftLookupResponse;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.FxRateServiceController;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.request.FxRateGetByIdRequest;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.request.FxRateGetLatestRequest;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.request.FxRateMultiGetLatestRequest;
+import com.panut.centralbanking.transactionservice.api.service.fxRate.response.FxRateGetResponse;
 import com.panut.centralbanking.transactionservice.api.service.internalaccount.InternalAccountQueryServiceController;
 import com.panut.centralbanking.transactionservice.api.service.internalaccount.response.GetFxInternalAccountResponse;
+import com.panut.centralbanking.transactionservice.application.calculations.conversions.FxRateCurrencyConversion;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.LedgerCode;
 import com.panut.centralbanking.transactionservice.application.transactions.contents.multifxdirection.query.TransactionMultiFxDirectionContentQuery;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.OverdraftTransferPipeline;
@@ -100,6 +104,8 @@ public class TransactionOverdraftTransferPipelineTest implements IntegrationDevT
     private OverdraftTransferPipelineValues caseProfileManyFxMultiFxDirection;
     private OverdraftTransferPipelineValues caseProfileManyFxMultiFxDirectionButNotFound;
 
+    private FxRateGetResponse latestConversion = DataBuilder.latestConversion();
+
     private TransactionLine getMyLine(String accountId,
                                       List<TransactionLine> lines) {
         return lines.stream().filter(
@@ -137,6 +143,15 @@ public class TransactionOverdraftTransferPipelineTest implements IntegrationDevT
 
     }
 
+    private OverdraftLookupResponse lookupResponse(
+            String txId,
+            String lineId,
+            BigDecimal requiredPay) {
+        var response = new OverdraftLookupResponse(null, txId, lineId, requiredPay);
+
+        return response;
+    }
+
     private void validateProfileState(String transactionId,
                                        FxDirection expectingDirection,
                                        String expectingFxRateId,
@@ -165,6 +180,20 @@ public class TransactionOverdraftTransferPipelineTest implements IntegrationDevT
         return data;
     }
 
+    private OverdraftTransferData overdraftTransferDataWithEmptyLookup(BigDecimal amount) {
+        var data = overdraftTransferData()
+                .withOverdraftLookupResponse(
+                        new OverdraftLookupResponse(
+                                null,
+                                null,
+                                null,
+                                amount
+                        )
+                );
+
+        return data;
+    }
+
     private void doesCalledFxControllerById(int times) {
         verify(fxRateServiceController, times(times))
                 .getById(any(FxRateGetByIdRequest.class));
@@ -187,15 +216,15 @@ public class TransactionOverdraftTransferPipelineTest implements IntegrationDevT
     }
 
     private void returnLatestConversion() {
-        var lc = DataBuilder.latestConversion();
 
-        doReturn(Mono.just(lc))
+
+        doReturn(Mono.just(latestConversion))
                 .when(fxRateServiceController)
                 .getLatestFxRate(any(
                         FxRateGetLatestRequest.class
                 ));
 
-        doReturn(Mono.just(lc))
+        doReturn(Mono.just(latestConversion))
                 .when(fxRateServiceController)
                 .getById(any(
                         FxRateGetByIdRequest.class
@@ -289,8 +318,33 @@ public class TransactionOverdraftTransferPipelineTest implements IntegrationDevT
                 collectorAccount));
 
         var result = pipeline
-                .transferOverdraft(overdraftTransferData())
+                .transferOverdraft(overdraftTransferDataWithEmptyLookup(amount))
                         .block();
+
+        doesCalledFxControllerById(0);
+        doesCalledFxController(0);
+
+        includeTransactionId(result, FxDirection.NONE, null,
+                false);
+
+
+    }
+
+
+    @Test
+    public void caseNonForeignButOverpaid() {
+        returnAccountInfo(DataBuilder.validAccountsInfo(markedInternal,payingAccount,
+                collectorAccount));
+
+        var data = overdraftTransferData();
+        data.withOverdraftLookupResponse(
+                lookupResponse(null, null,
+                        amount.subtract(BigDecimal.ONE))
+        );
+
+        var result = pipeline
+                .transferOverdraft(data)
+                .block();
 
         doesCalledFxControllerById(0);
         doesCalledFxController(0);
@@ -309,7 +363,7 @@ public class TransactionOverdraftTransferPipelineTest implements IntegrationDevT
         returnInternalClearingAccounts();
 
         var result = pipeline
-                .transferOverdraft(overdraftTransferData())
+                .transferOverdraft(overdraftTransferDataWithEmptyLookup(amount))
                 .block();
 
         doesCalledFxControllerById(0);
@@ -389,30 +443,59 @@ public class TransactionOverdraftTransferPipelineTest implements IntegrationDevT
         doesCalledFxController(1);
     }
 
+    @Test
+    public void caseForeignMultiFxAndDirectionButOverpaid() {
+        doesReturnMultiFxDirectionQuery();
 
+        var direction = caseProfileManyFxMultiFxDirection.fxDirectionContent();
+        var fx = caseProfileManyFxMultiFxDirection.fxContent();
+
+        caseOverpaidMultiWithProfile(direction,
+                fx.getFxRateId(),
+                direction.getFxDirection());
+
+        doesCalledFxControllerById(1);
+        doesCalledFxController(1);
+    }
 
 
 
     private void caseMultiWithProfile(TransactionMultiFxDirectionContent content,
                                       String expectingFxRateId,
                                       FxDirection expectingFxDirection) {
-        returnAccountInfo(FxDataBuilder.foreignPayOverdraft(quoteCurrency));
-        returnLatestConversion();
-        returnInternalClearingAccounts();
 
         var data = overdraftTransferData();
-        data.setPossibleOfTransactionId(content.getTransactionId());
-        data.setPossibleTransactionLineId(content.getTransactionLineId());
+        data.withOverdraftLookupResponse(lookupResponse(content.getTransactionId(),
+                content.getTransactionLineId(), data.getAmount()));
 
-        Assertions.assertEquals(data.getPossibleTransactionLineId(),
-                content.getTransactionLineId());
+        multiWithProfile(content, expectingFxRateId, expectingFxDirection, data);
 
-        var result = pipeline
-                .transferOverdraft(data)
-                .block();
+    }
 
-        includeTransactionId(result, expectingFxDirection,
-                expectingFxRateId, true);
+    private void caseOverpaidMultiWithProfile(TransactionMultiFxDirectionContent content,
+                                      String expectingFxRateId,
+                                      FxDirection expectingFxDirection) {
+
+        var requiredPay = BigDecimal.ONE;
+        Assertions.assertTrue(requiredPay.compareTo(amount) < 0);
+
+        var data = overdraftTransferData();
+        data.withOverdraftLookupResponse(lookupResponse(content.getTransactionId(),
+                content.getTransactionLineId(), BigDecimal.ONE));
+
+        var result = multiWithProfile(content,
+                expectingFxRateId, expectingFxDirection, data);
+
+        var lines = lineTestRepository
+                .findByTransactionId(result.getTransactionId()).collectList().block();
+
+        var asBaseAmount = FxRateCurrencyConversion
+                .V1
+                .divide(requiredPay, latestConversion,
+                        expectingFxDirection);
+
+        Assertions.assertTrue(lines.stream().anyMatch(a ->
+                a.getConvertedAmount().compareTo(asBaseAmount) == 0));
 
     }
 
@@ -423,7 +506,8 @@ public class TransactionOverdraftTransferPipelineTest implements IntegrationDevT
         returnInternalClearingAccounts();
 
         var data = overdraftTransferData();
-        data.setPossibleOfTransactionId(profile.getId());
+        data.withOverdraftLookupResponse(lookupResponse(profile.getId(),
+                null, data.getAmount()));
 
         var result = pipeline
                 .transferOverdraft(data)
@@ -432,6 +516,24 @@ public class TransactionOverdraftTransferPipelineTest implements IntegrationDevT
         includeTransactionId(result, profile.getFxDirection(),
                 profile.getFxRateId(), true);
 
+    }
+
+    private TransactionCreationPipelineResult multiWithProfile(TransactionMultiFxDirectionContent content,
+                                      String expectingFxRateId,
+                                      FxDirection expectingFxDirection,
+                                  OverdraftTransferData data) {
+        returnAccountInfo(FxDataBuilder.foreignPayOverdraft(quoteCurrency));
+        returnLatestConversion();
+        returnInternalClearingAccounts();
+
+        var result = pipeline
+                .transferOverdraft(data)
+                .block();
+
+        includeTransactionId(result, expectingFxDirection,
+                expectingFxRateId, true);
+
+        return result;
     }
 
 

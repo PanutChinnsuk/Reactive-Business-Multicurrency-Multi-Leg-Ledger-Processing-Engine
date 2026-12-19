@@ -29,7 +29,8 @@ public class AccountServiceConfig {
                 .ServiceSignatureConfigSecurityContext(context)
                 .serviceAuthorities(AccountService.ACCOUNTS_STATE_VERIFY_METHOD,
                         AccountService.ACCOUNTS_INFO_FOR_TRANSACTION_METHOD,
-                        AccountService.GET_PROCESSED_BALANCE_CHANGE_EVENT_METHOD)
+                        AccountService.GET_PROCESSED_BALANCE_CHANGE_EVENT_METHOD,
+                        AccountService.LOOKUP_OVERDRAFTS_METHOD)
                 .optionalName("ACCOUNT SERVICE SIGNATURE")
                 .renewMinutes(1)
                 .betweenServicesSecretKey(property.getAccountServiceKey())

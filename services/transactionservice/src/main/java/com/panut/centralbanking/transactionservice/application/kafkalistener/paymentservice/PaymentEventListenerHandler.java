@@ -78,8 +78,7 @@ public class PaymentEventListenerHandler {
                                 .sameCurrencyExpense(request, idempotency);
                         case SAME_CURRENCY_ASSET -> commonTransactionService
                                 .sameCurrencyAsset(request, idempotency);
-                        case OVERDRAFT -> overdraftTransactionService
-                                .transferOverdraft(request.toOverdraft(), idempotency);
+
                         case null, default -> Mono.empty();
                     };
                 }).then();

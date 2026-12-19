@@ -35,5 +35,11 @@ public class AccountService {
             ID, GET_ACCOUNT_IDS_FROM_NUMBERS_METHOD);
 
 
+    public static final String LOOKUP_OVERDRAFTS_METHOD = "/overdraft/lookup";
+    public static final String LOOKUP_OVERDRAFTS_FULL_PATH = FullPath.loadBalancedOf(
+            ID, LOOKUP_OVERDRAFTS_METHOD);
+
+
+
 
 }

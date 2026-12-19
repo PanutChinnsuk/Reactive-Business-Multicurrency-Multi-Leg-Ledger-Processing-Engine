@@ -116,7 +116,6 @@ class OverdraftTransferChain {
 @Slf4j
 @Component
 public class OverdraftTransferPipelineModuleV1 {
-    private final TransactionOverdraftContentQuery overdraftContentQuery;
     private final TransactionRegisterPipeline registerPipeline;
     private final FxRateServiceController fxRateServiceController;
     private final TransactionProfileQuery transactionProfileQuery;
@@ -124,20 +123,16 @@ public class OverdraftTransferPipelineModuleV1 {
     private final TransactionMultiFxDirectionContentQuery fxDirectionContentQuery;
     private final InternalAccountQueryServiceController internalAccountServiceController;
     private final TransactionMultiFxContentQuery fxContentQuery;
-    private final TransactionMultiCurrencyContentQuery multiCurrencyContentQuery;
-    private final TransactionQuery transactionQuery;
 
-    public OverdraftTransferPipelineModuleV1(TransactionOverdraftContentQuery overdraftContentQuery,
-                                             TransactionRegisterPipeline registerPipeline,
+
+    public OverdraftTransferPipelineModuleV1(TransactionRegisterPipeline registerPipeline,
                                              FxRateServiceController fxRateServiceController,
                                              TransactionProfileQuery transactionProfileQuery,
                                              LedgerAccountQuery ledgerAccountQuery,
                                              TransactionMultiFxDirectionContentQuery fxDirectionContentQuery,
                                              InternalAccountQueryServiceController internalAccountServiceController,
-                                             TransactionMultiFxContentQuery fxContentQuery,
-                                             TransactionMultiCurrencyContentQuery multiCurrencyContentQuery,
-                                             TransactionQuery transactionQuery) {
-        this.overdraftContentQuery = overdraftContentQuery;
+                                             TransactionMultiFxContentQuery fxContentQuery) {
+
         this.registerPipeline = registerPipeline;
         this.fxRateServiceController = fxRateServiceController;
         this.transactionProfileQuery = transactionProfileQuery;
@@ -145,8 +140,7 @@ public class OverdraftTransferPipelineModuleV1 {
         this.fxDirectionContentQuery = fxDirectionContentQuery;
         this.internalAccountServiceController = internalAccountServiceController;
         this.fxContentQuery = fxContentQuery;
-        this.multiCurrencyContentQuery = multiCurrencyContentQuery;
-        this.transactionQuery = transactionQuery;
+
 
     }
 
@@ -263,14 +257,25 @@ public class OverdraftTransferPipelineModuleV1 {
                             .getAccount(data.getFromAccountId());
 
                     var originalAmount = data.getAmount();
-                    BigDecimal modifyingAmount = data.getAmount();
+                    var modifyingAmount = data.getAmount();
+                    var totalRequiredPay = data.getTotalRequiredPay();
+                    var refundClearing = BigDecimal.ZERO;
 
 
+                    if (modifyingAmount.compareTo(totalRequiredPay) > 0) {
+                        log.info("paying amount is greater than required pay");
+                        refundClearing = modifyingAmount.subtract(totalRequiredPay);
+                        modifyingAmount = totalRequiredPay;
+
+                        log.info("refundClearing, {}", refundClearing);
+                        log.info("new modifyingAmount, {}", modifyingAmount);
+                    }
 
 
                     var fxRateData = FxRateData.empty();
 
-                    if (!fromAccount.isBaseCurrency()) {
+                    var notBaseCurrency = !fromAccount.isBaseCurrency();
+                    if (notBaseCurrency) {
                         log.info("fromAccount is not base currency");
                         var fxDirection = FxDirection.TREASURY;
 
@@ -306,13 +311,14 @@ public class OverdraftTransferPipelineModuleV1 {
 
                             log.info("fromMultiDirection: {}", fromMultiDirection);
 
-
+                            log.info("before convert modifyingAmount, {}", modifyingAmount);
                             modifyingAmount = FxRateCurrencyConversion
                                     .V1
                                     .divide(modifyingAmount, latestConversion, fromMultiDirection);
 
                             fxRateData = replaced(fromMultiDirection, latestConversion);
                         }else {
+                            log.info("before convert modifyingAmount, {}", modifyingAmount);
                             modifyingAmount = FxRateCurrencyConversion
                                     .V1
                                     .divide(modifyingAmount, latestConversion, fxDirection
@@ -348,6 +354,15 @@ public class OverdraftTransferPipelineModuleV1 {
                             .linearCredit(collectorAccount, modifyingAmount, ledgerAccountId);
                     accountDatas.add(collector);
                     accountDatas.add(fromAccoutData);
+
+                    if (!notBaseCurrency && refundClearing.signum() > 0) {
+                        var refund = AccountData
+                                .V1
+                                .linearClearingCredit(collectorAccount,
+                                        refundClearing, ledgerAccountId);
+
+                        accountDatas.add(refund);
+                    }
 
                     log.info("final account datas size, {}", accountDatas.size());
                     log.info("original amount: {}", originalAmount);

@@ -9,6 +9,6 @@ import reactor.core.publisher.Mono;
 
 public interface OverdraftTransactionService {
     Mono<CommonResult<TransactionCreationPipelineResult>>
-    transferOverdraft(AbsoluteTransferRequest r,
+    transferOverdraft(OverdraftTransferRequest r,
                       OperationSecurityRequest securityRequest);
 }

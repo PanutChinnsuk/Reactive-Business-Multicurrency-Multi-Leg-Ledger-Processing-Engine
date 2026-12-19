@@ -3,6 +3,7 @@ package com.panut.centralbanking.transactionservice.application.transactions.pip
 import com.panut.centralbanking.appcore.exceptions.BusinessException;
 import com.panut.centralbanking.appcore.exceptions.SystemMisused;
 import com.panut.centralbanking.appcore.util.ListValues;
+import com.panut.centralbanking.transactionservice.api.service.account.response.OverdraftLookupResponse;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.LedgerCode;
 import lombok.Data;
 import lombok.Getter;
@@ -25,9 +26,8 @@ public class OverdraftTransferData implements AbstractPipelineTransferData{
     private LedgerCode ledgerCode;
     private Set<String> accountIdSet = new HashSet<>();
 
-    private List<String> possibleOfOverdraftedIds;
-    private String possibleOfTransactionId;
-    private String possibleTransactionLineId;
+
+    private OverdraftLookupResponse overdraftLookupResponse;
 
     public OverdraftTransferData(String fromAccountId,
                                  BigDecimal amount) {
@@ -41,34 +41,17 @@ public class OverdraftTransferData implements AbstractPipelineTransferData{
         return this;
     }
 
+    public OverdraftTransferData withOverdraftLookupResponse(final OverdraftLookupResponse response) {
+        this.overdraftLookupResponse = response;
+
+        return this;
+    }
+
     public OverdraftTransferData withLedgerCode(final LedgerCode ledgerCode) {
         this.ledgerCode = ledgerCode;
         return this;
     }
 
-    public OverdraftTransferData withOfOverdraftedIds(
-            final List<String> ofOverdraftedIds) {
-        if (!ListValues.hasValue(possibleOfOverdraftedIds))
-            throw new SystemMisused("ofOverdraftedIds for OverdraftTransferData " +
-                    "can only be set once.");
-
-        this.possibleOfOverdraftedIds = ofOverdraftedIds;
-        return this;
-    }
-
-
-
-    public OverdraftTransferData withOfTransactionId(
-            final String transactionId,
-            final String transactionLineId) {
-        if (transactionId != null && transactionLineId != null)
-            throw new SystemMisused("ofTransaction id and ofTransactionLineId for OverdraftTransferData " +
-                    "can only be set once.");
-
-        this.possibleOfTransactionId = transactionId;
-        this.possibleTransactionLineId = transactionLineId;
-        return this;
-    }
 
 
 
@@ -77,9 +60,12 @@ public class OverdraftTransferData implements AbstractPipelineTransferData{
     @Override
     public Mono<Void> validate() {
         return Mono.defer(() -> {
-            Objects.requireNonNull(fromAccountId);
-            Objects.requireNonNull(collectorAccountId);
-            Objects.requireNonNull(ledgerCode);
+            Objects.requireNonNull(fromAccountId, "fromAccountId");
+            Objects.requireNonNull(collectorAccountId, "collectorAccountId");
+            Objects.requireNonNull(ledgerCode, "ledgerCode");
+            Objects.requireNonNull(overdraftLookupResponse, "lookupResponse");
+            Objects.requireNonNull(overdraftLookupResponse.getTotalRequiredPay(),
+                    "lookupResponse totalRequiredPay");
             return Mono.empty();
         });
     }
@@ -97,21 +83,36 @@ public class OverdraftTransferData implements AbstractPipelineTransferData{
         return this.accountIdSet;
     }
 
+
     public boolean hasOfOverdraftedIds() {
-        return ListValues.hasValue(possibleOfOverdraftedIds);
+        return ListValues.hasValue(overdraftLookupResponse
+                .getPossibleOfOverdraftedIds());
     }
 
     public boolean hasOfTransactionId() {
-        return this.possibleOfTransactionId != null;
+        return this.overdraftLookupResponse.getPossibleOfTransactionId() != null;
     }
 
 
     public boolean hasTransactionLinePinPoint() {
-        return this.possibleTransactionLineId != null;
+        return this.overdraftLookupResponse.getPossibleTransactionLineId() != null;
     }
 
+    public String getPossibleOfTransactionId() {
+        return this.overdraftLookupResponse.getPossibleOfTransactionId();
+    }
 
+    public String getPossibleTransactionLineId() {
+        return this.overdraftLookupResponse.getPossibleTransactionLineId();
+    }
 
+    public List<String> getPossibleOfOverdraftedIds() {
+        return this.overdraftLookupResponse.getPossibleOfOverdraftedIds();
+    }
+
+    public BigDecimal getTotalRequiredPay() {
+        return this.overdraftLookupResponse.getTotalRequiredPay();
+    }
 
 
 }
