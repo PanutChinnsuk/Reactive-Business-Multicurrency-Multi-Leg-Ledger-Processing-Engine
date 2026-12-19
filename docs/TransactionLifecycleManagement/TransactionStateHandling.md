@@ -74,3 +74,7 @@ The system also maintains a dedicated collection of event clearable statuses:
 These statuses identify transaction states eligible for the system's event clearing flows.
 
 By separating processing progression from lifecycle operation applicability, the transaction state model allows authorization, posting, cancellation, reversal, and cloning to operate under their respective rules without unnecessarily restricting one another. This provides greater flexibility when handling transactions across different processing stages and exceptional scenarios.
+
+---
+
+> **[To Table of Contents](../../README.md)**

@@ -1,0 +1,31 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="hyRJeUupFyHkNEDMQ1Ub">
+    <mxGraphModel dx="777" dy="513" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lBm_NPsoCNGtlt7_RqOT-4" edge="1" parent="1" source="lBm_NPsoCNGtlt7_RqOT-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#6F0000;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;fillColor=#a20025;" target="lBm_NPsoCNGtlt7_RqOT-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lBm_NPsoCNGtlt7_RqOT-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=light-dark(#EEF4FF,#7A0000);" value="Transaction A (Reversed of X)" vertex="1">
+          <mxGeometry height="60" width="333" x="89" y="129" as="geometry" />
+        </mxCell>
+        <mxCell id="lBm_NPsoCNGtlt7_RqOT-5" edge="1" parent="1" source="lBm_NPsoCNGtlt7_RqOT-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#6F0000;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;fillColor=#a20025;" target="lBm_NPsoCNGtlt7_RqOT-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lBm_NPsoCNGtlt7_RqOT-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=light-dark(#EEF4FF,#7A0000);" value="Transaction B (Reversed of A)" vertex="1">
+          <mxGeometry height="60" width="333" x="89" y="224" as="geometry" />
+        </mxCell>
+        <mxCell id="lBm_NPsoCNGtlt7_RqOT-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=light-dark(#EEF4FF,#7A0000);" value="Transaction C (Reversed of B)" vertex="1">
+          <mxGeometry height="60" width="333" x="89" y="319" as="geometry" />
+        </mxCell>
+        <mxCell id="lBm_NPsoCNGtlt7_RqOT-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Transaction X" vertex="1">
+          <mxGeometry height="60" width="333" x="89" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="lBm_NPsoCNGtlt7_RqOT-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="X is no longer related to the below timeline." vertex="1">
+          <mxGeometry width="333" x="89" y="112" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
