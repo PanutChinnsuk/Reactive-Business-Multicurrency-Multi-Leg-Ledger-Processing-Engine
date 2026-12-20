@@ -25,7 +25,7 @@ The engine brings together the processing, accounting, and management of financi
 
 ---
 
-## Table of Contents
+## Core Contents
 
 
 1. [Current Topologies](docs/CurrentImplementation/CurrentTransferFeatures.md)
