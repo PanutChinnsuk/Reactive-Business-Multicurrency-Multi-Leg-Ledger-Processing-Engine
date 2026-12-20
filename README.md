@@ -1,22 +1,27 @@
+![License](https://img.shields.io/badge/License-MIT-blue)
+![Java](https://img.shields.io/badge/Java-21%2B-orange)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.1-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Spring WebFlux](https://img.shields.io/badge/Spring_WebFlux-3498DB?style=flat-square&logo=spring&logoColor=white)
 
-> **Note:** This project is under active development, its documentation and comparison to the previous version is being progressively written.
+> **Prototype version used in this documentation: [Monolith Multicurrency Consumer Bank Transaction Processing Engine](https://github.com/PanutChinnsuk/Spring-boot-monolith-multicurrency-consumer-bank-transaction-processing-engine)**
 
-> **Previous version used in this documentation: [Monolith Multicurrency Consumer Bank Transaction Processing Engine](https://github.com/PanutChinnsuk/Spring-boot-monolith-multicurrency-consumer-bank-transaction-processing-engine)**
+---
 
+## Business-Model Multicurrency Ledger Engine
 
-## Overview
+A business oriented multicurrency ledger engine built around complex financial operations and authorized, controlled workflows. Covering multi-leg transaction processing, foreign exchange, account balance management, double-entry bookkeeping, ledger management, financial integrity, overdraft facilities, and comprehensive transaction lifecycle management.
 
-This project was independently undertaken as a personal engineering challenge to push beyond my existing technical capabilities, explore unfamiliar areas of software engineering, and confront complex problems I had never encountered before. It provided an opportunity to deepen my understanding through hands-on problem solving, architectural exploration, and the implementation of a complex financial transaction processing system from the ground up.
+The engine brings together the processing, accounting, and management of financial operations across multiple currencies and interconnected services, ensuring controlled fund movements, accounting consistency, and financial integrity.
 
-The system provides an integrated foundation for customer onboarding, account provisioning, multicurrency transaction processing, financial ledger management, and controlled transaction execution. It is designed around complex financial workflows involving same-currency transfers, foreign exchange operations, multi-leg transactions, internal transfers, and multi-stage approval processes.
+### Designed for:
 
-Built (Primarily) with **Java, Spring Boot, and Spring WebFlux**, the system emphasizes financial integrity, execution consistency, concurrency safety, and controlled inter-service communication. Its transaction architecture includes immutable ledger entries, double-entry bookkeeping, accounting invariant validations, coordinated processing pipelines, and comprehensive transaction lifecycle management.
+ - Business oriented financial transaction management, where transactions require structured processing, authorization, tracking, and lifecycle management.
 
-Rather than treating financial transactions as simple balance updates, the system models them as structured workflows with explicit validation, execution, accounting, cancellation, and reversal handling. This approach is intended to preserve financial traceability and maintain consistent accounting records across complex transaction scenarios.
+ - Financial record keeping and ledger accounting, maintaining traceable financial activities and consistent account records across business operations.
 
+### Not designed for:
 
-
-
+ - Consumer oriented banking models centered around immediate account to account balance transfers, where funds are moved directly between accounts without the need for structured transaction workflows.
 
 ---
 
