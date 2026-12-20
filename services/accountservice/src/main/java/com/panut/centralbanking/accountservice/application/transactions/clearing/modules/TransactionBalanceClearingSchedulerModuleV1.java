@@ -4,11 +4,14 @@ import com.panut.centralbanking.accountservice.api.data.BalanceChangeData;
 import com.panut.centralbanking.accountservice.api.service.transaction.TransactionClearingServiceController;
 import com.panut.centralbanking.accountservice.application.transactions.accountbalancechange.service.BalanceChangeService;
 import com.panut.centralbanking.accountservice.application.worker.WorkerService;
+import com.panut.centralbanking.accountservice.core.ClearingType;
 import com.panut.centralbanking.accountservice.core.WorkerName;
+import com.panut.centralbanking.appcore.exceptions.SystemMisused;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import reactor.core.Disposable;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -37,9 +40,19 @@ public class TransactionBalanceClearingSchedulerModuleV1 {
                 .then();
     }
 
-    public Mono<Void> clearPending() {
+    private Flux<BalanceChangeData> decideClearingType(final ClearingType clearingType) {
+        return switch (clearingType) {
+            case BALANCES -> serviceController.getBulkPending();
+            case OVERDRAFTS -> serviceController.getBulkPendingOverdraft();
+            case null, default -> Flux.<BalanceChangeData>error(
+                    () -> new SystemMisused("Invalid clearing type.")
+            );
+        };
+    }
+
+    public Mono<Void> clearPending(final ClearingType clearingType) {
         return workerService.initWorker(WorkerName.TRANSACTION)
-                .thenMany(serviceController.getBulkPending())
+                .thenMany(decideClearingType(clearingType))
                 .collectList()
                 .doOnNext(a -> log.info("{} : bulkPending to list",
                         name))

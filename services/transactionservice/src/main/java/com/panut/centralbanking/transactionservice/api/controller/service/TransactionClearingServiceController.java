@@ -26,4 +26,10 @@ public class TransactionClearingServiceController {
     public Flux<BalanceChangeData> getBulkPending() {
         return transactionClearingService.getBulkPending();
     }
+
+    @ServiceHasAuthorityExpectsFlux(TransactionService.TRANSACTION_CLEAR_PENDING_OVERDRAFT_METHOD)
+    @PostMapping(TransactionService.TRANSACTION_CLEAR_PENDING_OVERDRAFT_METHOD)
+    public Flux<BalanceChangeData> getBulkPendingOverdraft() {
+        return transactionClearingService.getBulkPendingOverdraft();
+    }
 }

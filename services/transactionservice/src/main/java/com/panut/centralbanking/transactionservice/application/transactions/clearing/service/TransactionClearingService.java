@@ -5,4 +5,5 @@ import reactor.core.publisher.Flux;
 
 public interface TransactionClearingService {
     Flux<BalanceChangeData> getBulkPending();
+    Flux<BalanceChangeData> getBulkPendingOverdraft();
 }

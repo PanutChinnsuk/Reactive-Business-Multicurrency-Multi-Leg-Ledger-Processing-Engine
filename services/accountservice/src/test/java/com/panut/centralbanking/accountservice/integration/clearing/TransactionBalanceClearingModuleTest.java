@@ -10,6 +10,7 @@ import com.panut.centralbanking.accountservice.application.transactions.accountb
 import com.panut.centralbanking.accountservice.application.transactions.clearing.modules.TransactionBalanceClearingSchedulerModuleV1;
 import com.panut.centralbanking.accountservice.core.BalanceChangeType;
 import com.panut.centralbanking.accountservice.core.BalanceImpact;
+import com.panut.centralbanking.accountservice.core.ClearingType;
 import com.panut.centralbanking.accountservice.infrastructure.repository.AccountBalanceRepository;
 import com.panut.centralbanking.accountservice.integration.cleanup.RepositoryCleanUp;
 import com.panut.centralbanking.accountservice.integration.isolation.AccountISO;
@@ -23,6 +24,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.event.annotation.AfterTestMethod;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -103,7 +105,7 @@ public class TransactionBalanceClearingModuleTest implements IntegrationDevTest 
         BigDecimal preBalance = preProcess.getBalance();
         BigDecimal preReserve = preProcess.getReserve();
 
-        var clear = v1Module.clearPending().block();
+        var clear = v1Module.clearPending(ClearingType.BALANCES).block();
 
         verify(balanceChangeService).bulk(anyList(),
                 anyBoolean());
@@ -114,5 +116,19 @@ public class TransactionBalanceClearingModuleTest implements IntegrationDevTest 
 
         Assertions.assertEquals(amount, preBalance.subtract(postBalance), "balance");
         Assertions.assertEquals(amount, postReserve.subtract(preReserve), "reserve");
+    }
+
+    @Test
+    public void justComplete() {
+        BigDecimal amount = BigDecimal.ONE
+                .setScale(SeededDatabase.DATABASE_DECIMAL_DIGITS);
+        Flux<BalanceChangeData> flux = balanceChangeDataFlux(amount);
+
+        doReturn(flux)
+                .when(transactionController)
+                .getBulkPending();
+
+        StepVerifier.create(v1Module.clearPending(ClearingType.BALANCES))
+                .verifyComplete();
     }
 }

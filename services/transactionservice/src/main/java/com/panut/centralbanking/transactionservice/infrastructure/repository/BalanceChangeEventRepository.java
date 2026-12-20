@@ -1,6 +1,7 @@
 package com.panut.centralbanking.transactionservice.infrastructure.repository;
 
 import com.panut.centralbanking.transactionservice.api.service.account.data.BalanceChangeData;
+import com.panut.centralbanking.transactionservice.api.service.account.data.related.BalanceChangeType;
 import com.panut.centralbanking.transactionservice.core.BalanceChangeEventStatus;
 import com.panut.centralbanking.transactionservice.core.TransactionStatus;
 import com.panut.centralbanking.transactionservice.infrastructure.model.events.BalanceChangeEvent;
@@ -24,7 +25,7 @@ public interface BalanceChangeEventRepository
             JOIN transactions t
             ON t.id = e.transaction_id AND e.status IN (:expectedStatuses)
             WHERE e.status = :eventStatus AND
-            e.id NOT LIKE :excludedIdFlag AND
+            e.balance_change_type IN (:expectedBalanceTypes) AND
             (e.blacklist_expires_at IS NULL OR e.blacklist_expires_at < :currentTimestamp)
             ORDER BY e.created_at ASC, e.transaction_id ASC
             LIMIT :sizeLimit FOR UPDATE
@@ -32,9 +33,9 @@ public interface BalanceChangeEventRepository
     Flux<String> findAllIdsForClearing(@Param("eventStatus")
                                                BalanceChangeEventStatus eventStatus,
                                        @Param("sizeLimit") int sizeLimit,
-                                       @Param("excludedIdFlag") String excludedIdFlag,
                                        @Param("currentTimestamp") LocalDateTime currentTimestamp,
-                                       @Param("expectedStatuses")Collection<TransactionStatus> expectedStatuses);
+                                       @Param("expectedStatuses")Collection<TransactionStatus> expectedStatuses,
+                                       @Param("expectedBalanceTypes")Collection<BalanceChangeType> expectedBalanceTypes);
 
     @Query("""
             SELECT e.id

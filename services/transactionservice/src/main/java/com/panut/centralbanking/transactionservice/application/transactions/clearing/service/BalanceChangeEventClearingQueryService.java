@@ -109,19 +109,14 @@ public class BalanceChangeEventClearingQueryService {
     }
 
 
-    public Flux<BalanceChangeData> getBulk(final BalanceChangeEventStatus eventStatus,
-                                           final int sizeLimit,
-                                           final LocalDateTime incrementedBlacklistExpiry) {
-        return getBulkAndIncrementExpiry(eventStatus, incrementedBlacklistExpiry, sizeLimit,
-                SeededDatabaseIdFlag.TEST);
-    }
+
 
     public Flux<BalanceChangeData> getBulk(final BalanceChangeEventStatus eventStatus,
                                            final int sizeLimit,
                                            final LocalDateTime incrementedBlacklistExpiry,
-                                           final String blacklistFlag) {
+                                           final List<BalanceChangeType> expectedTypes) {
         return getBulkAndIncrementExpiry(eventStatus, incrementedBlacklistExpiry, sizeLimit,
-                blacklistFlag);
+                expectedTypes);
     }
 
     public Mono<List<String>> apply(final BalanceChangeEventStatus eventStatus,
@@ -142,11 +137,11 @@ public class BalanceChangeEventClearingQueryService {
     private Flux<BalanceChangeData> getBulkAndIncrementExpiry(final BalanceChangeEventStatus eventStatus,
                                                               final LocalDateTime incrementedBlacklistExpiry,
                                                               final int sizeLimit,
-                                                              final String blacklistFlag) {
+                                                              final List<BalanceChangeType> expectedTypes) {
         return workerService.initWorker(WorkerName.TRANSACTION)
                 .thenMany(eventRepository.findAllIdsForClearing(eventStatus, sizeLimit,
-                        blacklistFlag, LocalDateTime.now(),
-                        TransactionStatus.eventClearableStatuses)
+                        LocalDateTime.now(), TransactionStatus.eventClearableStatuses,
+                        expectedTypes)
                 )
                 .collectList()
                 .flatMap(ids -> {

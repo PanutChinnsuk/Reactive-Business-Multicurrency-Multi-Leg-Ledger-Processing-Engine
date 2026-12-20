@@ -4,6 +4,7 @@ import com.panut.centralbanking.appcore.integrationtest.SeededDatabase;
 import com.panut.centralbanking.appcore.integrationtest.SeededDatabaseIdFlag;
 import com.panut.centralbanking.transactionservice.IntegrationDevTest;
 import com.panut.centralbanking.transactionservice.api.service.account.data.BalanceChangeData;
+import com.panut.centralbanking.transactionservice.api.service.account.data.related.BalanceChangeType;
 import com.panut.centralbanking.transactionservice.application.property.TransactionClearingProperty;
 import com.panut.centralbanking.transactionservice.application.transactions.clearing.service.BalanceChangeEventClearingQueryService;
 import com.panut.centralbanking.transactionservice.core.BalanceChangeEventStatus;
@@ -58,21 +59,35 @@ public class BalanceChangeEventClearingQueryServiceTest implements IntegrationDe
     private String transactionId2;
     private String overdraft_transaction_id;
 
+    private List<BalanceChangeType> requiredTypes =
+            Arrays.stream(BalanceChangeType.values()).toList();
+
+    private List<String> transactionIds = new ArrayList<>();
 
     @BeforeAll
     public void setUp() {
         transactionId1 = iso.commonCase().getId();
         transactionId2 = iso.commonCase().getId();
         overdraft_transaction_id = iso.overdraftCase().getId();
+
+        transactionIds.add(transactionId1);
+        transactionIds.add(transactionId2);
+        transactionIds.add(overdraft_transaction_id);
+    }
+
+    private void addSalt() {
+        var salt1 = iso.commonCase().getId();
+        var salt2 = iso.overdraftCase().getId();
+
+        transactionIds.add(salt1);
+        transactionIds.add(salt2);
+
+
     }
 
     @AfterAll
     public void cleanUp() {
-        cleanRepo.hardCleanUp(List.of(
-                transactionId1,
-                transactionId2,
-                overdraft_transaction_id
-        ));
+        cleanRepo.hardCleanUp(transactionIds);
     }
 
     @Test
@@ -106,7 +121,7 @@ public class BalanceChangeEventClearingQueryServiceTest implements IntegrationDe
 
         LocalDateTime incremented = property.getNewBlacklistExpiry();
         List<BalanceChangeData> datas = query.getBulk(eventStatus, 100,
-                incremented, SeededDatabaseIdFlag.NONE).collectList().block();
+                incremented, requiredTypes).collectList().block();
 
         Assertions.assertTrue(!datas.isEmpty());
 
@@ -126,6 +141,36 @@ public class BalanceChangeEventClearingQueryServiceTest implements IntegrationDe
     }
 
     @Test
+    public void shouldExcludeType() {
+        addSalt();
+
+        var eventStatus = BalanceChangeEventStatus.PENDING;
+
+        LocalDateTime incremented = property.getNewBlacklistExpiry();
+        var datas = query.getBulk(eventStatus, 100,
+                incremented, BalanceChangeType.getBalanceTypes()).collectList().block();
+
+        var withExcluded = query.getBulk(eventStatus, 100,
+                incremented, requiredTypes).collectList().block();
+
+
+        Assertions.assertTrue(!datas.isEmpty());
+        Assertions.assertTrue(!withExcluded.isEmpty());
+        Assertions.assertTrue(!datas.stream().anyMatch(
+                a ->
+                        a.getBalanceChangeType().requiredTransactionOverdraftContent()
+        ));
+
+
+        Assertions.assertTrue(withExcluded.stream().anyMatch(
+                a ->
+                        a.getBalanceChangeType().requiredTransactionOverdraftContent()
+        ));
+
+
+    }
+
+    @Test
     public void shouldReturnWithOverdraftContext() {
         List<String> eventIds = testRepository.findByTransactionId(overdraft_transaction_id)
                 .collectList().block()
@@ -139,14 +184,14 @@ public class BalanceChangeEventClearingQueryServiceTest implements IntegrationDe
                 .when(eventRepository).findAllIdsForClearing(
                         any(BalanceChangeEventStatus.class),
                         anyInt(),
-                        anyString(),
                         any(LocalDateTime.class),
+                        anyCollection(),
                         anyCollection()
                 );
 
         List<BalanceChangeData> datas = query.getBulk(BalanceChangeEventStatus.PENDING,
                 100,
-                LocalDateTime.now(), SeededDatabaseIdFlag.NONE).collectList().block();
+                LocalDateTime.now(), requiredTypes).collectList().block();
 
         datas.forEach(data -> {
             Assertions.assertNotNull(data.getOverdraftChangeContext());
@@ -176,4 +221,6 @@ public class BalanceChangeEventClearingQueryServiceTest implements IntegrationDe
 
 
     }
+
+
 }

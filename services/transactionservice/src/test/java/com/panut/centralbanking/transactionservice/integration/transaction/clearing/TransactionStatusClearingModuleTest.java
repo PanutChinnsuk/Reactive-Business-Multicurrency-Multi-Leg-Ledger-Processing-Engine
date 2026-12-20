@@ -18,6 +18,7 @@ import com.panut.centralbanking.transactionservice.testrepository.TransactionTes
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import reactor.test.StepVerifier;
 
 import java.time.LocalDateTime;
 
@@ -74,8 +75,9 @@ public class TransactionStatusClearingModuleTest implements IntegrationDevTest {
 
     @Test
     public void shouldUpNextPendingAuthorize() {
-        v1Module.clear(pendingAuthorized,
-                SeededDatabaseIdFlag.NONE).block();
+        StepVerifier.create(v1Module.clear(pendingAuthorized,
+                SeededDatabaseIdFlag.NONE))
+                .verifyComplete();
 
         Transaction transaction = testRepository
                 .findById(transactionPendingAuthorizeId).block();
@@ -93,8 +95,10 @@ public class TransactionStatusClearingModuleTest implements IntegrationDevTest {
 
     @Test
     public void shouldUpNextPendingPosted() {
-        v1Module.clear(pendingPosted,
-                SeededDatabaseIdFlag.NONE).block();
+        StepVerifier.create(v1Module.clear(pendingPosted,
+                        SeededDatabaseIdFlag.NONE))
+                .verifyComplete();
+
 
         Transaction transaction = testRepository
                 .findById(transactionPendingPostedId).block();

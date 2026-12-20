@@ -26,6 +26,14 @@ public class TransactionClearingServiceController {
                 LOG_NAME + "getBulkPending",
                 BalanceChangeData.class);
     }
+
+    public Flux<BalanceChangeData> getBulkPendingOverdraft() {
+        return Retrieves.doRequestFlux(transactionServiceWebClient,
+                TransactionService.TRANSACTION_CLEAR_PENDING_OVERDRAFT_FULL_PATH,
+                BusinessException.class,
+                LOG_NAME + "getBulkPendingOverdraft",
+                BalanceChangeData.class);
+    }
 }
 
 

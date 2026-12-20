@@ -11,8 +11,12 @@ public class TransactionService {
     public static final String TRANSACTION_CLEAR_PENDING_BALANCE_FULL_PATH = FullPath.loadBalancedOf(
             ID, TRANSACTION_CLEAR_PENDING_BALANCE_METHOD);
 
+    public static final String TRANSACTION_CLEAR_PENDING_OVERDRAFT_METHOD = "/clearing-overdraft/bulk-pending";
+    public static final String TRANSACTION_CLEAR_PENDING_OVERDRAFT_FULL_PATH = FullPath.loadBalancedOf(
+            ID, TRANSACTION_CLEAR_PENDING_OVERDRAFT_METHOD);
 
-  
+
+
 
 
 }
