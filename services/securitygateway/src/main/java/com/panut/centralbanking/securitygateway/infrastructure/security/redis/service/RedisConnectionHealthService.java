@@ -35,7 +35,7 @@ public class RedisConnectionHealthService {
 
 
     @Scheduled(fixedDelayString = "#{60000 * @redisProperty.getHealthCheckIntervalMinutes}",
-    initialDelay = 5000L)
+    initialDelay = 60000L)
     protected void attemptConnection() {
         try {
             log.info("{} : Attempting redis connection", LOG_NAME);

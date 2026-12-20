@@ -40,14 +40,43 @@ public class RateLimitingService {
     }
 
 
-    private Mono<Boolean> fallback(final String key) {
+    public Mono<Boolean> fallback(final String key) {
         return Mono.fromFuture(asyncApiCache
                 .get(key, load ->
                         bucketConfig.caffeineApiBucket())
                 .thenApply(a -> a.tryConsume(1)));
     }
 
-    private AsyncProxyManager<String> initAsyncProxyManager() {
+
+
+    public Mono<Void> rateLimit(final String key) {
+        return connectionHealthService.isDuringConnectionFailureStartMono()
+                .flatMap(duringFailure -> {
+                    if (duringFailure) {
+                        log.info("redis connection is during failure, falling back");
+                        return fallback(key);
+                    }
+
+                    return Mono.fromFuture(initAsyncProxyManager()
+                            .builder()
+                            .build(key, bucketConfig.redisApiBucket())
+                            .tryConsume(1));
+                })
+                .onErrorResume(error -> {
+                    log.info("Failed to rate limit via redis falling back, {}",
+                            error.getLocalizedMessage());
+
+                    return fallback(key);
+                })
+                .map(success -> {
+                    if (!success)
+                        throw new RateLimtExceeded("Rate limit exceeded.");
+
+                    return success;
+                }).then();
+    }
+
+    public AsyncProxyManager<String> initAsyncProxyManager() {
         var asyncManager = this.asyncBucketManager.get();
 
         if (asyncManager != null)
@@ -57,32 +86,6 @@ public class RateLimitingService {
                 .compareAndSet(null, bucketManager.asAsync());
 
         return this.asyncBucketManager.get();
-    }
-
-    public Mono<Void> rateLimit(final String key) {
-        return connectionHealthService.isDuringConnectionFailureStartMono()
-                .flatMap(duringFailure -> {
-                    if (duringFailure) {
-                        return fallback(key);
-                    }
-
-                    return Mono.fromFuture(initAsyncProxyManager()
-                            .builder()
-                            .build(key, bucketConfig.redisApiBucket())
-                            .tryConsume(1))
-                            .onErrorResume(error -> {
-                                log.info("Failed to rate limit via redis, {}",
-                                        error.getLocalizedMessage());
-
-                                return fallback(key);
-                            });
-                })
-                .map(success -> {
-                    if (!success)
-                        throw new RateLimtExceeded("Rate limit exceeded.");
-
-                    return success;
-                }).then();
     }
 
 }

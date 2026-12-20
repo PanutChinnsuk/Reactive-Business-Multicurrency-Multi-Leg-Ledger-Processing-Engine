@@ -53,8 +53,7 @@ public class AccessService {
 
 
 
-
-    public Mono<AccessSession> validate() {
+    public Mono<UserPrincipal> getUserPrincipal() {
         return ReactiveSecurityContextHolder.getContext()
                 .map(ctx -> {
                     var auth = ctx.getAuthentication();
@@ -65,10 +64,19 @@ public class AccessService {
                     var principal = auth.getPrincipal();
 
                     if (principal == null ||
-                    !(principal instanceof UserPrincipal))
+                            !(principal instanceof UserPrincipal))
                         throw new Unauthorized("Unauthorized principal.");
 
-                    return new ValidationChain().userPrincipal((UserPrincipal) principal);
+                    log.info("successfully get user principal");
+                    return (UserPrincipal) principal;
+                });
+    }
+
+    public Mono<AccessSession> validate() {
+        return getUserPrincipal()
+                .map(userPrincipal -> {
+                    log.info("user principal into validation chain");
+                    return new ValidationChain().userPrincipal(userPrincipal);
                 })
                 .flatMap(chain -> {
                     var sessionId = chain.getUserPrincipal()
@@ -81,7 +89,7 @@ public class AccessService {
 
                     log.info("redis is not during connection failure, attempt to get from redis");
                     return redisConnectionService.get(sessionId,
-                            accessSessionTemplate)
+                                    accessSessionTemplate)
                             .switchIfEmpty(databaseSession(sessionId)
                                     .flatMap(accessSession ->
                                             redisConnectionService.put(sessionId,
@@ -100,12 +108,17 @@ public class AccessService {
                     var access = chain.getAccessSession();
 
                     return access.validated(user.getUserId(), user.getVersion());
-                });
+                })
+                .doOnSuccess(a ->
+                        log.info("Successfully validate access."))
+                .doOnError(err ->
+                        log.error("Failed to validate access, {}", err.getLocalizedMessage()));
 
     }
 
 
     public Mono<AccessSession> databaseSession(final String sessionId) {
+        log.info("called db for access session for fallback");
         return accessSessionRepository.getForValidation(sessionId);
     }
 

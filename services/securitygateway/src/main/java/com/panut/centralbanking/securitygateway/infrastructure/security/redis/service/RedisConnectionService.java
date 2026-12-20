@@ -24,15 +24,19 @@ public class RedisConnectionService {
 
     public <K,V> Mono<V> get(final K key,
                           final ReactiveRedisTemplate<K,V> anyReactiveTemplate) {
+        log.info("called redis connection get, {}",
+                connectionHealthService.isDuringConnectionFailure());
         if (connectionHealthService.isDuringConnectionFailure())
-            return Mono.empty();
+            return Mono.<V>empty();
+
+
 
         return anyReactiveTemplate.opsForValue().get(key)
                 .onErrorResume(error -> {
                     log.error("{} : Failed to data access, error: {}", LOG_NAME,
                             error.getLocalizedMessage());
 
-                    return Mono.empty();
+                    return Mono.<V>empty();
                 });
 
     }
