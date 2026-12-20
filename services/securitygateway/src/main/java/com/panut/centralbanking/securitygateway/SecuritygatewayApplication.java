@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.support.collections.RedisProperties;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 
@@ -28,6 +29,7 @@ public class SecuritygatewayApplication {
 	@Bean
 	public CommandLineRunner commandLineRunner() {
 		return args -> {
+
 			System.out.println("Security gateway started//////////////");
 		};
 	}
