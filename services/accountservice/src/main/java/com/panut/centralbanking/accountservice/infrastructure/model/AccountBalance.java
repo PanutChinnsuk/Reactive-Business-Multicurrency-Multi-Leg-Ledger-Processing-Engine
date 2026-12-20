@@ -4,6 +4,7 @@ import com.panut.centralbanking.accountservice.api.data.AccountOverdraftCreateDa
 import com.panut.centralbanking.accountservice.core.BalanceChangeType;
 import com.panut.centralbanking.accountservice.core.BalanceImpact;
 import com.panut.centralbanking.appR2dbccore.persistence.VersionedUUIDStringEntity;
+import com.panut.centralbanking.appcore.exceptions.CriticalFailureException;
 import com.panut.centralbanking.appcore.exceptions.SystemMisused;
 import lombok.Builder;
 import lombok.Getter;
@@ -233,13 +234,11 @@ public class AccountBalance extends VersionedUUIDStringEntity {
             }
 
 
+            //CANNOT HAPPEN BUT GOOD TO HAVE
             if (overdraft == null) {
-                log.info("deductOverdrafted overdraft record is null, clearing amount: {}",
-                        amount);
-                amount = clearing.subtract(clearing);
-                deductOverdraftedSimple(clearing);
-
-                continue;
+                throw new CriticalFailureException("Overdraft from id of " +
+                        overdraftId + " is null, if event provided overdraft ids context " +
+                        " therefore must exists.");
             }
 
 

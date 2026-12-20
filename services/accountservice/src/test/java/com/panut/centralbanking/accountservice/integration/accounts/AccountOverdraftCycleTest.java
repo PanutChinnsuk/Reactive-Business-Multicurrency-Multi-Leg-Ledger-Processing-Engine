@@ -224,7 +224,7 @@ public class AccountOverdraftCycleTest implements IntegrationDevTest {
 
     }
 
-    @Test
+   /* @Test
     public void shouldDeductMainOverdraftedInstead() {
         BigDecimal totalPaid = BigDecimal.ZERO;
         BigDecimal paying = totalOverdrafted.multiply(size);
@@ -250,7 +250,7 @@ public class AccountOverdraftCycleTest implements IntegrationDevTest {
                 clearingDataWithNoValidOverdraftIds(paying, BalanceImpact.DEDUCT));
 
 
-    }
+    }*/
 
     @Test
     public void shouldAddWithNoOverpaid() {

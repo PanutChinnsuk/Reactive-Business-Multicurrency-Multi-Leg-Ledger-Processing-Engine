@@ -90,4 +90,12 @@ public class AccountOverdraft extends VersionedUUIDStringEntity {
 
         return this;
     }
+
+    public AccountOverdraft changeStatus(final AccountOverdraftStatus status) {
+        this.accountOverdraftStatus = status;
+
+        return this;
+    }
+
+
 }

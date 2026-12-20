@@ -2,13 +2,13 @@ package com.panut.centralbanking.accountservice.application.accounts.accountover
 
 import com.panut.centralbanking.accountservice.infrastructure.model.AccountOverdraft;
 import com.panut.centralbanking.accountservice.infrastructure.repository.AccountOverdraftRepository;
+import com.panut.centralbanking.appcore.exceptions.NotFound;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @Component
@@ -33,5 +33,15 @@ public class AccountOverdraftQuery {
                     .collectList();
         });
 
+    }
+
+    public Mono<AccountOverdraft> findGenericUpdateById(final String accountOverdraftId) {
+        return repository.findGenericUpdateById(accountOverdraftId)
+                .switchIfEmpty(
+                        Mono.error(
+                                () -> new NotFound("Account overdraft not found by id " +
+                                        accountOverdraftId)
+                        )
+                );
     }
 }

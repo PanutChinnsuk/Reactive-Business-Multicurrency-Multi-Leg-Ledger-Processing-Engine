@@ -1,7 +1,6 @@
 package com.panut.centralbanking.accountservice.infrastructure.repository;
 
 import com.panut.centralbanking.accountservice.core.AccountOverdraftStatus;
-import com.panut.centralbanking.accountservice.infrastructure.model.Account;
 import com.panut.centralbanking.accountservice.infrastructure.model.AccountOverdraft;
 import org.springframework.data.r2dbc.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,7 +14,13 @@ import java.util.List;
 public interface AccountOverdraftRepository
         extends ReactiveCrudRepository<AccountOverdraft, String> {
 
-    Flux<AccountOverdraft> findByAccountId(String accountId);
+    @Query("""
+            SELECT od.* FROM account_overdrafts od 
+            WHERE od.id = :accountOverdraftId
+            FOR UPDATE
+            """)
+    Mono<AccountOverdraft> findGenericUpdateById(@Param("accountOverdraftId")
+                                           String accountOverdraftId);
 
 
     @Query("""
