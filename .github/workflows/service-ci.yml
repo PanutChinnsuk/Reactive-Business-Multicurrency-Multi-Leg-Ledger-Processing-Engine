@@ -9,8 +9,15 @@ on:
   workflow_dispatch:
 
 jobs:
-  transaction-service:
+  service-ci:
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - accountservice
+          - transactionservice
 
     services:
       mysql:
@@ -52,7 +59,6 @@ jobs:
         run: |
           mysql -h 127.0.0.1 -uroot -proot \
             -e "SET GLOBAL FOREIGN_KEY_CHECKS = 0;"
-          
 
       - name: Build and install core libraries
         run: |
@@ -61,13 +67,9 @@ jobs:
           mvn -f cores/appsecuritycore/pom.xml clean install -DskipTests
           mvn -f cores/appcurrencycore/pom.xml clean install -DskipTests
 
-      - name: Test Transaction Service
+      - name: Test services
         run: |
-          mvn -f services/transactionservice/pom.xml clean verify
-
-      - name: Test Account Service
-        run: |
-          mvn -f services/accountservice/pom.xml clean verify
+          mvn -f services/${{ matrix.service }}/pom.xml clean verify
 
       - name: Restore foreign key checks
         if: always()
