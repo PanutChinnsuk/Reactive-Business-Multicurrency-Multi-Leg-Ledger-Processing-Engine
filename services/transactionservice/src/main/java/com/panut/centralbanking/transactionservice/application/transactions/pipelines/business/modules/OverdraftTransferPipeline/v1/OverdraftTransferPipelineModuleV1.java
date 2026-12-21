@@ -1,22 +1,18 @@
 package com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.OverdraftTransferPipeline.v1;
 
-import com.panut.centralbanking.appcore.util.ListValues;
 import com.panut.centralbanking.appcurrencycore.CurrencyCode;
 import com.panut.centralbanking.transactionservice.api.service.account.response.GetAccountsInfoForTransactionResponse;
+import com.panut.centralbanking.transactionservice.api.service.account.response.queryresult.AccountInfoForTransactionQueryResult;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.FxRateServiceController;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.request.FxRateGetByIdRequest;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.request.FxRateGetLatestRequest;
-import com.panut.centralbanking.transactionservice.api.service.fxRate.request.FxRateMultiGetLatestRequest;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.response.FxRateGetResponse;
-import com.panut.centralbanking.transactionservice.api.service.fxRate.response.FxRateMultiGetResponse;
 import com.panut.centralbanking.transactionservice.api.service.internalaccount.InternalAccountQueryServiceController;
 import com.panut.centralbanking.transactionservice.api.service.internalaccount.response.GetFxInternalAccountResponse;
 import com.panut.centralbanking.transactionservice.application.calculations.conversions.FxRateCurrencyConversion;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.query.LedgerAccountQuery;
-import com.panut.centralbanking.transactionservice.application.transactions.contents.multicurrency.query.TransactionMultiCurrencyContentQuery;
 import com.panut.centralbanking.transactionservice.application.transactions.contents.multifx.query.TransactionMultiFxContentQuery;
 import com.panut.centralbanking.transactionservice.application.transactions.contents.multifxdirection.query.TransactionMultiFxDirectionContentQuery;
-import com.panut.centralbanking.transactionservice.application.transactions.contents.overdraft.query.TransactionOverdraftContentQuery;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.OverdraftTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.register.TransactionRegisterPipeline;
@@ -25,18 +21,18 @@ import com.panut.centralbanking.transactionservice.application.transactions.pipe
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.register.data.pre.FxRateData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.register.data.pre.PreTransactionRegisterData;
 import com.panut.centralbanking.transactionservice.application.transactions.profile.query.TransactionProfileQuery;
-import com.panut.centralbanking.transactionservice.application.transactions.transaction.query.TransactionQuery;
 import com.panut.centralbanking.transactionservice.core.FxDirection;
 import com.panut.centralbanking.transactionservice.core.TransactionLineDirection;
 import com.panut.centralbanking.transactionservice.core.TransactionType;
-import com.panut.centralbanking.transactionservice.infrastructure.model.Transaction;
 import com.panut.centralbanking.transactionservice.infrastructure.model.TransactionProfile;
-import com.panut.centralbanking.transactionservice.infrastructure.model.datacontent.TransactionMultiCurrencyContent;
 import com.panut.centralbanking.transactionservice.infrastructure.model.datacontent.TransactionMultiFxContent;
 import com.panut.centralbanking.transactionservice.infrastructure.model.datacontent.TransactionMultiFxDirectionContent;
 import com.panut.centralbanking.transactionservice.infrastructure.model.datacontent.TransactionOverdraftContent;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.aspectj.weaver.ast.Or;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
@@ -44,7 +40,20 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+
+
+@Data
+@AllArgsConstructor
+class Entry {
+    public List<AccountData> accountDatas;
+    public String ledgerAccountId;
+    public AccountInfoForTransactionQueryResult collectorAccount;
+    public AccountInfoForTransactionQueryResult fromAccount;
+    public BigDecimal originalAmount;
+    public BigDecimal modifyingAmount;
+    public BigDecimal totalRequiredPay;
+    public BigDecimal refundClearing;
+}
 
 @Getter
 class OverdraftTransferChain {
@@ -135,8 +144,203 @@ public class OverdraftTransferPipelineModuleV1 {
     }
 
 
-    public Mono<TransactionCreationPipelineResult> transferOverdraft(final OverdraftTransferData data,
-                                                                     final GetAccountsInfoForTransactionResponse accountsInfo) {
+    public Mono<TransactionCreationPipelineResult> foreignHandling(final OverdraftTransferData data,
+                                                                       final GetAccountsInfoForTransactionResponse accountsInfo) {
+            return queryTemplate(data, accountsInfo)
+                .flatMap(chain -> {
+                    var entry = toEntry(chain, accountsInfo, data);
+
+                    var fxRateData = FxRateData.empty();
+
+                    log.info("fromAccount is not base currency");
+                    var fxDirection = FxDirection.TREASURY;
+
+
+                    if (chain.hasTransaction())
+                        fxDirection = chain.getPossibleOfTransaction().getFxDirection();
+
+                    //CANNOT HAPPEN BUT GOOD TO HAVE
+                    if (fxDirection.NONE())
+                        fxDirection = FxDirection.TREASURY;
+
+
+                    log.info("fxDirection using {}", fxDirection);
+                    log.info("fxRateData: {}", fxRateData);
+                    //Mandatory
+                    var latestConversion = chain.getPossibleLatestConversion();
+
+                    if (fxDirection.MULTI() || chain.hasMultiFxDirection()) {
+                        log.info("fx direction is multi? {}, has multi fx direction? {}",
+                                fxDirection.MULTI(), chain.hasMultiFxDirection());
+
+                        var directionContent = chain.getPossibleFxDirectionContent();
+                        var fromMultiDirection = FxDirection.TREASURY;
+
+                        if (directionContent != null) {
+                            fromMultiDirection = directionContent.getFxDirection()
+                                    .MULTI()
+                                    ? FxDirection.ASK
+                                    : directionContent.getFxDirection();
+                        }
+
+
+
+                        log.info("fromMultiDirection: {}", fromMultiDirection);
+
+                        log.info("before convert modifyingAmount, {}",
+                                entry.modifyingAmount);
+                        entry.modifyingAmount = FxRateCurrencyConversion
+                                .V1
+                                .divide(entry.modifyingAmount,
+                                        latestConversion, fromMultiDirection);
+
+                        fxRateData = replaced(fromMultiDirection, latestConversion);
+                    }else {
+                        log.info("before convert modifyingAmount, {}", entry.modifyingAmount);
+                        entry.modifyingAmount = FxRateCurrencyConversion
+                                .V1
+                                .divide(entry.modifyingAmount, latestConversion, fxDirection
+                                );
+                        fxRateData = replaced(fxDirection, latestConversion);
+                    }
+
+
+
+
+                    var clearing = chain.getPossibleClearingAccounts()
+                            .getFxClearingInternalAccountId();
+
+                    entry.accountDatas.add(AccountData.V1
+                            .defaultValue(clearing, entry.originalAmount,
+                                    entry.modifyingAmount,
+                                    entry.ledgerAccountId,
+                                    TransactionLineDirection.CLEARING_DEBIT));
+                    entry.accountDatas.add(AccountData.V1
+                            .defaultValue(clearing,
+                                    entry.originalAmount,
+                                    entry.originalAmount,
+                                    entry.ledgerAccountId,
+                                    TransactionLineDirection.CLEARING_CREDIT));
+
+
+
+                    var fromAccoutData = AccountData
+                            .V1
+                            .accountData(entry.fromAccount,
+                                    entry.originalAmount,
+                                    entry.originalAmount,
+                                    entry.ledgerAccountId,
+                                    TransactionLineDirection.DEBIT_OVERDRAFT);
+                    var collector = AccountData
+                            .V1
+                            .linearCredit(entry.collectorAccount,
+                                    entry.modifyingAmount,
+                                    entry.ledgerAccountId);
+                    entry.accountDatas.add(collector);
+                    entry.accountDatas.add(fromAccoutData);
+
+
+                    log.info("final account datas size, {}", entry.accountDatas.size());
+                    log.info("original amount: {}", entry.originalAmount);
+                    log.info("modifyingAmount: {}", entry.modifyingAmount);
+
+
+                    var registerData = new PreTransactionRegisterData(
+                             TransactionType.OVERDRAFT_PAYMENT,
+                            entry.accountDatas, fxRateData
+                     ).withTransactionOverdraftContext(toOverdraftContext(data));
+
+                    return registerPipeline.register(registerData);
+                });
+
+    }
+
+    public Mono<TransactionCreationPipelineResult> nonForeignHandling(
+            final OverdraftTransferData data,
+            final GetAccountsInfoForTransactionResponse accountsInfo) {
+        return queryTemplate(data, accountsInfo)
+                .flatMap(chain -> {
+                    var entry = toEntry(chain, accountsInfo, data);
+
+                    var fxRateData = FxRateData.empty();
+
+
+                    var fromAccoutData = AccountData
+                            .V1
+                            .accountData(entry.fromAccount,
+                                    entry.originalAmount,
+                                    entry.originalAmount,
+                                    entry.ledgerAccountId,
+                                    TransactionLineDirection.DEBIT_OVERDRAFT);
+                    var collector = AccountData
+                            .V1
+                            .linearCredit(entry.collectorAccount,
+                                    entry.modifyingAmount,
+                                    entry.ledgerAccountId);
+                    entry.accountDatas.add(collector);
+                    entry.accountDatas.add(fromAccoutData);
+
+                    if (entry.refundClearing.signum() > 0) {
+                        var refund = AccountData
+                                .V1
+                                .linearClearingCredit(entry.collectorAccount,
+                                        entry.refundClearing, entry.ledgerAccountId);
+
+                        entry.accountDatas.add(refund);
+                    }
+
+                    log.info("final account datas size, {}", entry.accountDatas.size());
+                    log.info("original amount: {}", entry.originalAmount);
+                    log.info("modifyingAmount: {}", entry.modifyingAmount);
+
+
+                    var registerData = new PreTransactionRegisterData(
+                            TransactionType.OVERDRAFT_PAYMENT,
+                            entry.accountDatas, fxRateData
+                    ).withTransactionOverdraftContext(toOverdraftContext(data));
+
+                    return registerPipeline.register(registerData);
+                });
+
+    }
+
+    private Entry toEntry(
+            final OverdraftTransferChain chain,
+            final GetAccountsInfoForTransactionResponse accountsInfo,
+            final OverdraftTransferData data
+    ) {
+        List<AccountData> accountDatas = new ArrayList<>();
+        var ledgerAccountId = chain.getLedgerAccountId();
+
+        var collectorAccount = accountsInfo
+                .getAccount(data.getCollectorAccountId());
+        var fromAccount = accountsInfo
+                .getAccount(data.getFromAccountId());
+
+        var originalAmount = data.getAmount();
+        var modifyingAmount = data.getAmount();
+        var totalRequiredPay = data.getTotalRequiredPay();
+        var refundClearing = BigDecimal.ZERO;
+
+
+        if (modifyingAmount.compareTo(totalRequiredPay) > 0) {
+            log.info("paying amount is greater than required pay");
+            refundClearing = modifyingAmount.subtract(totalRequiredPay);
+            modifyingAmount = totalRequiredPay;
+
+            log.info("refundClearing, {}", refundClearing);
+            log.info("new modifyingAmount, {}", modifyingAmount);
+        }
+
+        return new Entry(accountDatas, ledgerAccountId, collectorAccount,
+                fromAccount, originalAmount, modifyingAmount,
+                totalRequiredPay, refundClearing);
+
+    }
+
+    private Mono<OverdraftTransferChain> queryTemplate(
+            final OverdraftTransferData data,
+            final GetAccountsInfoForTransactionResponse accountsInfo) {
         return Mono.just(new OverdraftTransferChain())
                 .doOnNext(a -> log.info("start overdraft chain"))
                 .flatMap(chain -> {
@@ -151,11 +355,11 @@ public class OverdraftTransferPipelineModuleV1 {
                     return Mono.just(chain);
                 })
                 .flatMap(chain -> {
-                   var requiredFxRate = accountsInfo.requiredFxRate();
+                    var requiredFxRate = accountsInfo.requiredFxRate();
 
                     log.info("chain required fx rate? {}", requiredFxRate);
                     if (!requiredFxRate)
-                       return Mono.just(chain);
+                        return Mono.just(chain);
 
                     var forCurrency = accountsInfo.getAccount(data.getFromAccountId())
                             .getAccountCurrency();
@@ -236,139 +440,8 @@ public class OverdraftTransferPipelineModuleV1 {
 
                     log.info("does not pinpoint multi fx direction content");
                     return Mono.just(chain);
-                })
-                .flatMap(chain -> {
-                    List<AccountData> accountDatas = new ArrayList<>();
-                    var ledgerAccountId = chain.getLedgerAccountId();
-
-                    var collectorAccount = accountsInfo
-                            .getAccount(data.getCollectorAccountId());
-                    var fromAccount = accountsInfo
-                            .getAccount(data.getFromAccountId());
-
-                    var originalAmount = data.getAmount();
-                    var modifyingAmount = data.getAmount();
-                    var totalRequiredPay = data.getTotalRequiredPay();
-                    var refundClearing = BigDecimal.ZERO;
-
-
-                    if (modifyingAmount.compareTo(totalRequiredPay) > 0) {
-                        log.info("paying amount is greater than required pay");
-                        refundClearing = modifyingAmount.subtract(totalRequiredPay);
-                        modifyingAmount = totalRequiredPay;
-
-                        log.info("refundClearing, {}", refundClearing);
-                        log.info("new modifyingAmount, {}", modifyingAmount);
-                    }
-
-
-                    var fxRateData = FxRateData.empty();
-
-                    var notBaseCurrency = !fromAccount.isBaseCurrency();
-                    if (notBaseCurrency) {
-                        log.info("fromAccount is not base currency");
-                        var fxDirection = FxDirection.TREASURY;
-
-
-                        if (chain.hasTransaction())
-                            fxDirection = chain.getPossibleOfTransaction().getFxDirection();
-
-                        //Handling for system misused
-                        if (fxDirection.NONE())
-                            fxDirection = FxDirection.TREASURY;
-
-
-                        log.info("fxDirection using {}", fxDirection);
-                        log.info("fxRateData: {}", fxRateData);
-                        //Mandatory
-                        var latestConversion = chain.getPossibleLatestConversion();
-
-                        if (fxDirection.MULTI() || chain.hasMultiFxDirection()) {
-                            log.info("fx direction is multi? {}, has multi fx direction? {}",
-                                    fxDirection.MULTI(), chain.hasMultiFxDirection());
-
-                            var directionContent = chain.getPossibleFxDirectionContent();
-                            var fromMultiDirection = FxDirection.TREASURY;
-
-                            if (directionContent != null) {
-                                fromMultiDirection = directionContent.getFxDirection()
-                                        .MULTI()
-                                        ? FxDirection.ASK
-                                        : directionContent.getFxDirection();
-                            }
-
-
-
-                            log.info("fromMultiDirection: {}", fromMultiDirection);
-
-                            log.info("before convert modifyingAmount, {}", modifyingAmount);
-                            modifyingAmount = FxRateCurrencyConversion
-                                    .V1
-                                    .divide(modifyingAmount, latestConversion, fromMultiDirection);
-
-                            fxRateData = replaced(fromMultiDirection, latestConversion);
-                        }else {
-                            log.info("before convert modifyingAmount, {}", modifyingAmount);
-                            modifyingAmount = FxRateCurrencyConversion
-                                    .V1
-                                    .divide(modifyingAmount, latestConversion, fxDirection
-                                    );
-                            fxRateData = replaced(fxDirection, latestConversion);
-                        }
-
-
-
-
-                        var clearing = chain.getPossibleClearingAccounts()
-                                .getFxClearingInternalAccountId();
-
-                        accountDatas.add(AccountData.V1
-                                .defaultValue(clearing, originalAmount, modifyingAmount,
-                                        ledgerAccountId,
-                                        TransactionLineDirection.CLEARING_DEBIT));
-                        accountDatas.add(AccountData.V1
-                                .defaultValue(clearing, originalAmount, originalAmount,
-                                        ledgerAccountId,
-                                        TransactionLineDirection.CLEARING_CREDIT));
-
-
-                    }
-
-
-                    var fromAccoutData = AccountData
-                            .V1
-                            .accountData(fromAccount, originalAmount, originalAmount,
-                                    ledgerAccountId, TransactionLineDirection.DEBIT_OVERDRAFT);
-                    var collector = AccountData
-                            .V1
-                            .linearCredit(collectorAccount, modifyingAmount, ledgerAccountId);
-                    accountDatas.add(collector);
-                    accountDatas.add(fromAccoutData);
-
-                    if (!notBaseCurrency && refundClearing.signum() > 0) {
-                        var refund = AccountData
-                                .V1
-                                .linearClearingCredit(collectorAccount,
-                                        refundClearing, ledgerAccountId);
-
-                        accountDatas.add(refund);
-                    }
-
-                    log.info("final account datas size, {}", accountDatas.size());
-                    log.info("original amount: {}", originalAmount);
-                    log.info("modifyingAmount: {}", modifyingAmount);
-
-
-                    var registerData = new PreTransactionRegisterData(
-                             TransactionType.OVERDRAFT_PAYMENT,
-                             accountDatas, fxRateData
-                     ).withTransactionOverdraftContext(toOverdraftContext(data));
-
-                    return registerPipeline.register(registerData);
                 });
-
     }
-
 
 
     private FxRateData replaced(final FxDirection pointing,

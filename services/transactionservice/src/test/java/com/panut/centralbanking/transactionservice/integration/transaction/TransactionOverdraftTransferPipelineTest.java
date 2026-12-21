@@ -1,12 +1,10 @@
 package com.panut.centralbanking.transactionservice.integration.transaction;
 
-import com.panut.centralbanking.appcore.exceptions.NotFound;
 import com.panut.centralbanking.appcore.integrationtest.SeededDatabase;
 import com.panut.centralbanking.appcurrencycore.CurrencyCode;
 import com.panut.centralbanking.transactionservice.IntegrationDevTest;
 import com.panut.centralbanking.transactionservice.api.service.account.AccountServiceController;
 import com.panut.centralbanking.transactionservice.api.service.account.request.GetAccountsInfoForTransactionRequest;
-import com.panut.centralbanking.transactionservice.api.service.account.request.OverdraftLookupRequest;
 import com.panut.centralbanking.transactionservice.api.service.account.response.GetAccountsInfoForTransactionResponse;
 import com.panut.centralbanking.transactionservice.api.service.account.response.OverdraftLookupResponse;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.FxRateServiceController;
@@ -29,7 +27,6 @@ import com.panut.centralbanking.transactionservice.infrastructure.model.Transact
 import com.panut.centralbanking.transactionservice.infrastructure.model.TransactionProfile;
 import com.panut.centralbanking.transactionservice.infrastructure.model.datacontent.TransactionMultiFxDirectionContent;
 import com.panut.centralbanking.transactionservice.integration.transaction.cleanrepo.RepositoryCleanUp;
-import com.panut.centralbanking.transactionservice.integration.transaction.isolation.OverdraftContentISO;
 import com.panut.centralbanking.transactionservice.integration.transaction.isolation.orchest.OverdraftTransferPipelineISO;
 import com.panut.centralbanking.transactionservice.integration.transaction.isolation.orchest.values.OverdraftTransferPipelineValues;
 import com.panut.centralbanking.transactionservice.integration.transaction.utils.DataBuilder;
@@ -39,8 +36,6 @@ import com.panut.centralbanking.transactionservice.testrepository.TransactionOve
 import com.panut.centralbanking.transactionservice.testrepository.TransactionProfileTestRepository;
 import com.panut.centralbanking.transactionservice.testrepository.TransactionTestRepository;
 import org.junit.jupiter.api.*;
-import org.mockito.internal.verification.Times;
-import org.mockito.verification.VerificationMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import reactor.core.publisher.Mono;
@@ -48,7 +43,6 @@ import reactor.core.publisher.Mono;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import static org.mockito.Mockito.*;
