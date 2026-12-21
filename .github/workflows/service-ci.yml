@@ -1,5 +1,5 @@
 
-name: Transaction Service CI
+name: Service CI
 
 on:
   push:
@@ -64,6 +64,10 @@ jobs:
       - name: Test Transaction Service
         run: |
           mvn -f services/transactionservice/pom.xml clean verify
+
+      - name: Test Account Service
+        run: |
+          mvn -f services/accountservice/pom.xml clean verify
 
       - name: Restore foreign key checks
         if: always()
