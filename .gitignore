@@ -1,6 +1,8 @@
 .env
 .env.*
 
+database
+database/
 
 k8s/env
 k8s/env/

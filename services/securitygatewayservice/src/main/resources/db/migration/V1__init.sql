@@ -1,4 +1,4 @@
-
+SET FOREIGN_KEY_CHECKS = 0;
 
 
 CREATE TABLE IF NOT EXISTS `security_access_sessions` (
@@ -14,3 +14,7 @@ CREATE TABLE IF NOT EXISTS `security_access_sessions` (
   CONSTRAINT `fk_security_access_sessions_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
 );
 
+
+
+
+SET FOREIGN_KEY_CHECKS = 1;
