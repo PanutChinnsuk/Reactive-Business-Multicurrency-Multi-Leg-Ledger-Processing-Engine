@@ -6,6 +6,5 @@ public enum TopicType {
     SAME_CURRENCY_ASSET,
     FOREIGN_TO_FOREIGN,
     FOREIGN_TO_BASE,
-    BASE_TO_FOREIGN,
-    OVERDRAFT
+    BASE_TO_FOREIGN
 }

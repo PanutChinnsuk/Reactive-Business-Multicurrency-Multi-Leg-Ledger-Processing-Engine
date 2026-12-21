@@ -3,6 +3,7 @@ package com.panut.centralbanking.paymentservice.infrastructure.eventmodel;
 import com.panut.centralbanking.appR2dbccore.persistence.UUIDBasedStringEntity;
 
 import com.panut.centralbanking.appcore.kafka.topics.KafkaWorker;
+import com.panut.centralbanking.paymentservice.core.EventStatus;
 import com.panut.centralbanking.paymentservice.core.TopicType;
 import lombok.Builder;
 import lombok.Getter;
@@ -35,6 +36,9 @@ public class PaymentEvent extends UUIDBasedStringEntity {
     @Column("created_at")
     private LocalDateTime createdAt;
 
+    @Column("status")
+    private EventStatus eventStatus;
+
     @Builder
     public PaymentEvent(String principalAccountId,
                         String targetAccountId,
@@ -49,6 +53,7 @@ public class PaymentEvent extends UUIDBasedStringEntity {
                 ? KafkaWorker.DEFAULT
                 : kafkaWorker;
 
+        this.eventStatus = EventStatus.PENDING;
 
         setInsert();
     }

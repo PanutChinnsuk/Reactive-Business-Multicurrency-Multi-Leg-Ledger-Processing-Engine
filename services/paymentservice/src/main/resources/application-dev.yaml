@@ -17,6 +17,14 @@ spring:
     password: a11211121A_
 
 app:
+  events:
+    payments:
+      clearing:
+        scheduleMinutes: 1
+        scheduleMilliOffset: 10000
+        sizeLimit: 50
+
+
   security:
     core:
       securityMode: TEST

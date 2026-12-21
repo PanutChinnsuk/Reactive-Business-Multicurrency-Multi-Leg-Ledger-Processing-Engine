@@ -5,11 +5,13 @@ import com.panut.centralbanking.paymentservice.api.request.PaymentRequest;
 import com.panut.centralbanking.paymentservice.application.payment.PaymentEventRepositoryManager;
 import com.panut.centralbanking.paymentservice.core.TopicType;
 import com.panut.centralbanking.paymentservice.infrastructure.eventmodel.PaymentEvent;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 
+@Slf4j
 @Service
 public class PaymentEventService {
     private final PaymentEventRepositoryManager manager;
@@ -31,6 +33,6 @@ public class PaymentEventService {
                         .topicType(topicType)
                         .amount(amount)
                         .build()
-        );
+        ).doOnNext(a -> log.info("issued payment outbox"));
     }
 }

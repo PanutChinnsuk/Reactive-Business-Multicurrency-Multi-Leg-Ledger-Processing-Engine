@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Data
 public class PaymentResponse {
+    private String identifier;
     private String fromAccountNumber;
     private String toAccountNumber;
     private BigDecimal amount;
@@ -21,7 +22,14 @@ public class PaymentResponse {
 
     @JsonIgnore
     public static PaymentResponse fromRequest(final PaymentRequest r) {
-        return new PaymentResponse(r.getMyAccountNumber(),
+        return new PaymentResponse(null, r.getMyAccountNumber(),
                 r.getTargetAccountNumber(), r.getAmount());
+    }
+
+    @JsonIgnore
+    public PaymentResponse withIdentifier(final String identifier) {
+        this.identifier = identifier;
+
+        return this;
     }
 }
