@@ -2,6 +2,7 @@
 ![Java](https://img.shields.io/badge/Java-21%2B-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.1-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 ![Spring WebFlux](https://img.shields.io/badge/Spring_WebFlux-3498DB?style=flat-square&logo=spring&logoColor=white)
+![CI](https://img.shields.io/badge/CI-Passing-brightgreen?style=flat-square&logo=githubactions&logoColor=white)
 
 
 > **Prototype version used in this documentation: [Monolith Multicurrency Consumer Bank Transaction Processing Engine](https://github.com/PanutChinnsuk/Spring-boot-monolith-multicurrency-consumer-bank-transaction-processing-engine)**

@@ -9,6 +9,7 @@ import com.panut.centralbanking.paymentservice.infrastructure.eventmodel.Payment
 import com.panut.centralbanking.paymentservice.infrastructure.repository.PaymentEventRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
@@ -40,23 +41,25 @@ public class PaymentEventClearingSchedulerModuleV1 {
                         log.info("Batch update by ids, size, {}", eventIds.size()));
     }
 
+    public Mono<String> sendKafka(final PaymentEvent event) {
+        return Mono.fromFuture(() -> {
+            return paymentTemplate
+                    .send(SharedKafkaTopics.PAYMENT_EVENTS +
+                                    event.getKafkaWorker().name(),
+                            event);
+        }).thenReturn(event.getId()).onErrorResume(err -> {
+                    log.info("Failed to publish event id, {}",
+                            event.getId());
+                    return Mono.<String>empty();
+                });
+    }
+
     public Mono<Void> clearPendings() {
         return workerService.initWorker(WorkerName.KAFKA)
                 .thenMany(repository.findByStatus(EventStatus.PENDING,
                         property.getSizeLimit()))
                 .flatMap(event -> {
-                    return Mono.fromFuture(() -> {
-                        return paymentTemplate
-                                .send(SharedKafkaTopics.PAYMENT_EVENTS +
-                                                event.getKafkaWorker().name(),
-                                        event);
-                    }).thenReturn(event.getId())
-                            .onErrorResume(err -> {
-                                log.info("Failed to publish event id, {}",
-                                        event.getId());
-                                return Mono.<String>empty();
-                            });
-
+                    return sendKafka(event);
                 })
                 .collectList()
                 .flatMap(successIds -> {

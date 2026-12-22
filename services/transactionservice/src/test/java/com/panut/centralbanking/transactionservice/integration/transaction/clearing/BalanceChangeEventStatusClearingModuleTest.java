@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -83,15 +84,24 @@ public class BalanceChangeEventStatusClearingModuleTest implements IntegrationDe
                 .when(serviceController)
                 .getAppliableBalanceEvents(any(GetProcessedBalanceEventIdsRequest.class));
 
-        v1Module.clearPendings().block();
+
+        StepVerifier.create(v1Module.clearPendings()
+                        .then(eventRepository.findById(eventId))
+                        .map(e -> {
+
+                            Assertions.assertEquals(BalanceChangeEventStatus.COMPLETED, e.getStatus());
+                            return e;
+                        }))
+                .expectNextCount(1).verifyComplete();
+
 
 
         verify(eventRepository).bulkStatusUpdate(anyCollection(),
                 any(BalanceChangeEventStatus.class));
         verify(workerService).initWorker(any(WorkerName.class));
 
-        var event = eventRepository.findById(eventId).block();
-        Assertions.assertEquals(BalanceChangeEventStatus.COMPLETED, event.getStatus());
+
+
 
 
 

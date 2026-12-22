@@ -76,33 +76,46 @@ public class TransactionStatusClearingModuleTest implements IntegrationDevTest {
     @Test
     public void shouldUpNextPendingAuthorize() {
         StepVerifier.create(v1Module.clear(pendingAuthorized,
-                SeededDatabaseIdFlag.NONE))
+                SeededDatabaseIdFlag.NONE)
+                                .then(testRepository
+                                        .findById(transactionPendingAuthorizeId))
+                                .map(tx -> {
+                                    Assertions.assertEquals(tx.getTransactionStatus(),
+                                            pendingAuthorized.getUpnextStatus());
+
+                                    return tx;
+                                })
+                )
+                .expectNextCount(1)
                 .verifyComplete();
 
-        Transaction transaction = testRepository
-                .findById(transactionPendingAuthorizeId).block();
+
 
         verify(transactionRepository).toNextStatus(any(TransactionStatus.class),
                 any(TransactionStatus.class),
                 anyList());
-
-        Assertions.assertEquals(transaction.getTransactionStatus(),
-                pendingAuthorized.getUpnextStatus());
-
-
 
     }
 
     @Test
     public void shouldUpNextPendingPosted() {
         StepVerifier.create(v1Module.clear(pendingPosted,
-                        SeededDatabaseIdFlag.NONE))
+                        SeededDatabaseIdFlag.NONE)
+                        .then(testRepository
+                                .findById(transactionPendingPostedId))
+                        .flatMap(tx -> {
+                            Assertions.assertEquals(tx.getTransactionStatus(),
+                                    pendingPosted.getUpnextStatus());
+
+                            return profileTestRepository.findById(transactionPendingPostedId);
+                        })
+                )
+                .assertNext(profile -> {
+                    Assertions.assertNotNull(profile.getPostedAt());
+                })
                 .verifyComplete();
 
 
-        Transaction transaction = testRepository
-                .findById(transactionPendingPostedId).block();
-        var profile = profileTestRepository.findById(transactionPendingPostedId).block();
 
         verify(transactionRepository).toNextStatus(any(TransactionStatus.class),
                 any(TransactionStatus.class),
@@ -111,9 +124,7 @@ public class TransactionStatusClearingModuleTest implements IntegrationDevTest {
         verify(transactionProfileRepository).setPosted(anyCollection(),
                 any(LocalDateTime.class));
 
-        Assertions.assertEquals(transaction.getTransactionStatus(),
-                pendingPosted.getUpnextStatus());
-        Assertions.assertNotNull(profile.getPostedAt());
+
 
 
 

@@ -17,7 +17,8 @@ public class PaymentEventClearingScheduler {
 
 
     @Scheduled(fixedDelayString = "#{(60000 * @eventClearingProperty.getScheduleMinutes)" +
-            " + @eventClearingProperty.getScheduleMilliOffset}")
+            " + @eventClearingProperty.getScheduleMilliOffset}",
+    initialDelay = 60000)
     public Mono<Void> clearPendings() {
         v1Module.clearPendings().subscribe();
 

@@ -18,6 +18,13 @@ jobs:
         service:
           - accountservice
           - transactionservice
+          - customerservice
+          - fxrateservice
+          - paymentservice
+          - securitygateway
+          - securitygatewayservice
+          - userservice
+          - authenticationservice
 
     services:
       mysql:
