@@ -6,6 +6,7 @@ import com.panut.centralbanking.appcore.servicemaps.InternalServiceMapping;
 import com.panut.centralbanking.appcore.servicemaps.map.InternalAccountsService;
 import com.panut.centralbanking.appsecuritycore.servicesecurity.aspect.annotations.ServiceHasAuthorityExpectsMono;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
@@ -20,7 +21,7 @@ public class InternalAccountQueryServiceController {
     }
 
     @ServiceHasAuthorityExpectsMono(InternalAccountsService.GET_FX_INTERNAL_ACCOUNTS_METHOD)
-    @GetMapping(InternalAccountsService.GET_FX_INTERNAL_ACCOUNTS_METHOD)
+    @PostMapping(InternalAccountsService.GET_FX_INTERNAL_ACCOUNTS_METHOD)
     public Mono<GetFxInternalAccountResponse> getFxInternalAccounts() {
         return internalAccountQueryService.getFxInternalAccount();
     }

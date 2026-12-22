@@ -58,6 +58,7 @@ The engine brings together the processing, accounting, and management of financi
    - [7.1 Service Identity Management](docs/CrossServiceCommunicationAuthorization/ServiceIndentityHandling.md)
    - [7.2 JWT-Based Service Authorization](docs/CrossServiceCommunicationAuthorization/JWTUsageImplementation.md)
    - [7.3 Controller-Level Access Enforcement](docs/CrossServiceCommunicationAuthorization/ControllerLevelAccessHandling.md)
+   - [7.4 Optional Operation Key Validation](docs/CrossServiceCommunicationAuthorization/OperationKey.md)
 8. [Data Handling & Database Optimization](docs/DataHandlingDatabaseOptimization/DataHandlingOverview.md)
    - [8.1 Database Design](docs/DataHandlingDatabaseOptimization/DatabaseDesign.md)
    - [8.2 Data Consistency & Integrity](docs/DataHandlingDatabaseOptimization/ConsistencyIntegrityHandling.md)
