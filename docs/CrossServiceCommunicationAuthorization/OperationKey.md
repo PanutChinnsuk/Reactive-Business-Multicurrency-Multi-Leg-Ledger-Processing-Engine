@@ -4,7 +4,7 @@
 
 The annotation defines the expected operation key against which the supplied request value is validated. This allows particularly sensitive operations to require an additional, explicitly provided authorization value beyond the ordinary service identity and authority checks. It is especially useful for high authority procedures where possession of a general service authority alone should not be sufficient to authorize execution.
 
-For example, a transaction creation operation can require a specific operation key as follows:
+For example, an authorized transaction creation operation can require a specific operation key as follows:
 
 ```java
 @PostMapping("/internal")

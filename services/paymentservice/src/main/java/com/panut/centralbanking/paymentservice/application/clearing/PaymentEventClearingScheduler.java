@@ -3,11 +3,12 @@ package com.panut.centralbanking.paymentservice.application.clearing;
 import com.panut.centralbanking.paymentservice.application.clearing.module.PaymentEventClearingSchedulerModuleV1;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
 @Component
-@Transactional
+@Transactional(propagation = Propagation.REQUIRES_NEW)
 public class PaymentEventClearingScheduler {
     private final PaymentEventClearingSchedulerModuleV1 v1Module;
 

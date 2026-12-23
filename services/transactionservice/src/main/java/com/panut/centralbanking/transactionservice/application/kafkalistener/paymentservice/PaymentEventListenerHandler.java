@@ -17,10 +17,13 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.annotation.RetryableTopic;
 import org.springframework.kafka.retrytopic.DltStrategy;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
 @Slf4j
 @Component
+@Transactional(propagation = Propagation.REQUIRES_NEW)
 public class PaymentEventListenerHandler {
     private final IdempotencyService idempotencyService;
     private final FxToFxTransactionService fxToFxTransactionService;
