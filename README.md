@@ -2,14 +2,12 @@
 ![Java](https://img.shields.io/badge/Java-21%2B-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.1-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 ![Spring WebFlux](https://img.shields.io/badge/Spring_WebFlux-3498DB?style=flat-square&logo=spring&logoColor=white)
-![CI](https://img.shields.io/badge/CI-Passing-brightgreen?style=flat-square&logo=githubactions&logoColor=white)
+![CI](https://img.shields.io/badge/CI-brightgreen?style=flat-square&logo=githubactions&logoColor=white)
 
 
 > **Prototype version used in this documentation: [Monolith Multicurrency Consumer Bank Transaction Processing Engine](https://github.com/PanutChinnsuk/Spring-boot-monolith-multicurrency-consumer-bank-transaction-processing-engine)**
 
 ---
-
-## Business-Model Multicurrency Ledger Engine
 
 A business oriented multicurrency ledger engine built around complex financial operations and authorized, controlled workflows. Covering multi-leg transaction processing, foreign exchange, account balance management, double-entry bookkeeping, ledger management, financial integrity, overdraft facilities, and comprehensive transaction lifecycle management.
 
@@ -17,13 +15,18 @@ The engine brings together the processing, accounting, and management of financi
 
 ### Designed for:
 
- - Business oriented financial transaction management, where transactions require structured processing, authorization, tracking, and lifecycle management.
+ - Business oriented financial record keeping or transaction management, where transactions require structured processing, authorization, tracking, and lifecycle management.
 
  - Financial record keeping and ledger accounting, maintaining traceable financial activities and consistent account records across business operations.
 
 ### Not designed for:
 
  - Consumer oriented banking models centered around immediate account to account balance transfers, where funds are moved directly between accounts without the need for structured transaction workflows.
+
+### Problem It Solves:
+
+- Financial systems that go beyond basic point to point transaction recording often require more sophisticated infrastructure to handle more financial operations, multi-leg fund records, currency conversions, authorization, accounting, and transaction lifecycle management. This project aims to address that gap by providing a base engine for processing and managing these operations while maintaining financial integrity and accounting consistency. 
+- It also provides a non blocking processing architecture designed to support systems handling high transaction volumes and processing workloads.
 
 ---
 

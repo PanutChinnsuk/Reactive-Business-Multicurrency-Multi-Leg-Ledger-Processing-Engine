@@ -36,4 +36,9 @@ public class Ticket extends VersionedUUIDStringEntity {
         this.ticketStatus = TicketStatus.OPENED;
         setInsert();
     }
+
+    public Ticket changeStatus(final TicketStatus ticketStatus) {
+        this.ticketStatus = ticketStatus;
+        return this;
+    }
 }

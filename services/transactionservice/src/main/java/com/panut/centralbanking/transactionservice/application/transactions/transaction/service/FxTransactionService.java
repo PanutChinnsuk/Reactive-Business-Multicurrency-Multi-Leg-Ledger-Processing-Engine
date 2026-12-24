@@ -2,9 +2,7 @@ package com.panut.centralbanking.transactionservice.application.transactions.tra
 
 import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
-import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
-import com.panut.centralbanking.transactionservice.api.request.BaseBuyForeignTransferRequest;
-import com.panut.centralbanking.transactionservice.api.request.ForeignBuyBaseTransferRequest;
+import com.panut.centralbanking.transactionservice.api.request.user.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import reactor.core.publisher.Mono;
 

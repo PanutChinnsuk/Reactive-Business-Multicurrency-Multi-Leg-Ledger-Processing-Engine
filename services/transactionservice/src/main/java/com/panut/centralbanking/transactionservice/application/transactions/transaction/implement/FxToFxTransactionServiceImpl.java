@@ -2,18 +2,14 @@ package com.panut.centralbanking.transactionservice.application.transactions.tra
 
 import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
-import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
-import com.panut.centralbanking.transactionservice.api.request.BaseBuyForeignTransferRequest;
-import com.panut.centralbanking.transactionservice.api.request.ForeignBuyBaseTransferRequest;
-import com.panut.centralbanking.transactionservice.api.request.ForeignToForeignTransferRequest;
+import com.panut.centralbanking.transactionservice.api.request.user.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.api.service.internalaccount.InternalAccountQueryServiceController;
 import com.panut.centralbanking.transactionservice.application.audit.aspect.anno.AuditOperation;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.FxToFxTransferPipeline;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.BaseBuyForeignTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.FxToFxTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.FxToFxTransactionService;
-import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.TransferServiceWrapper;
+import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.TransactionServiceWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,14 +20,14 @@ import reactor.core.publisher.Mono;
 public class FxToFxTransactionServiceImpl implements FxToFxTransactionService {
     private final FxToFxTransferPipeline fxToFxTransferPipeline;
     private final InternalAccountQueryServiceController internalAccountService;
-    private final TransferServiceWrapper transferServiceWrapper;
+    private final TransactionServiceWrapper transactionServiceWrapper;
 
     public FxToFxTransactionServiceImpl(FxToFxTransferPipeline fxToFxTransferPipeline,
                                         InternalAccountQueryServiceController internalAccountService,
-                                        TransferServiceWrapper transferServiceWrapper) {
+                                        TransactionServiceWrapper transactionServiceWrapper) {
         this.fxToFxTransferPipeline = fxToFxTransferPipeline;
         this.internalAccountService = internalAccountService;
-        this.transferServiceWrapper = transferServiceWrapper;
+        this.transactionServiceWrapper = transactionServiceWrapper;
     }
 
 
@@ -53,10 +49,11 @@ public class FxToFxTransactionServiceImpl implements FxToFxTransactionService {
                             .withClearingAccountId(internalAccounts.getFxClearingInternalAccountId());
                 })
                 .flatMap(request ->
-                        transferServiceWrapper.answer(
+                        transactionServiceWrapper.answer(
                                 fxToFxTransferPipeline::foreignToForeign,
                                 request,
-                                securityRequest
+                                securityRequest,
+                                TransactionCreationPipelineResult.class
                         ));
     }
 }

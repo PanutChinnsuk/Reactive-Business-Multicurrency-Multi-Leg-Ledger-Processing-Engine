@@ -5,7 +5,7 @@ import com.panut.centralbanking.appcore.exceptions.BusinessException;
 import com.panut.centralbanking.appcore.integrationtest.SeededDatabase;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
 import com.panut.centralbanking.transactionservice.IntegrationDevTest;
-import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
+import com.panut.centralbanking.transactionservice.api.request.user.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.api.service.account.AccountServiceController;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.implement.CommonTransactionServiceImpl;
@@ -25,7 +25,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BiFunction;
-import java.util.function.Function;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class TransactionCommonTransferServiceTest implements IntegrationDevTest {

@@ -12,24 +12,25 @@ import java.util.function.Function;
 
 @Slf4j
 @Component
-public class TransferServiceWrapper {
+public class TransactionServiceWrapper {
     private final IdempotencyService idempotencyService;
 
-    public TransferServiceWrapper(IdempotencyService idempotencyService) {
+    public TransactionServiceWrapper(IdempotencyService idempotencyService) {
         this.idempotencyService = idempotencyService;
     }
 
 
-    public <T> Mono<CommonResult<TransactionCreationPipelineResult>>
-    answer(final Function<T, Mono<TransactionCreationPipelineResult>> transferFunction,
-           final T request,
-           final OperationSecurityRequest securityRequest) {
+    public <T,R> Mono<CommonResult<R>>
+    answer(final Function<T, Mono<R>> transferFunction,
+           final T body,
+           final OperationSecurityRequest securityRequest,
+           final Class<R> rClass) {
         return idempotencyService.checkIdempotencyWithWorker(securityRequest.getIdempotencyKey(),
-                TransactionCreationPipelineResult.class)
+                rClass)
                 .doOnNext(notempty ->
                         log.info("found stored result with idempotency key, {}",
                                 securityRequest.getIdempotencyKey()))
-                .switchIfEmpty(transferFunction.apply(request)
+                .switchIfEmpty(transferFunction.apply(body)
                         .flatMap(result ->
                                 idempotencyService.setIdempotency(securityRequest.getIdempotencyKey(),
                                         result))

@@ -2,7 +2,7 @@ package com.panut.centralbanking.transactionservice.application.transactions.tra
 
 import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
-import com.panut.centralbanking.transactionservice.api.request.OverdraftTransferRequest;
+import com.panut.centralbanking.transactionservice.api.request.user.OverdraftTransferRequest;
 import com.panut.centralbanking.transactionservice.api.service.account.AccountServiceController;
 import com.panut.centralbanking.transactionservice.api.service.account.request.OverdraftLookupRequest;
 import com.panut.centralbanking.transactionservice.api.service.internalaccount.InternalAccountQueryServiceController;
@@ -11,7 +11,7 @@ import com.panut.centralbanking.transactionservice.application.transactions.pipe
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.OverdraftTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.OverdraftTransactionService;
-import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.TransferServiceWrapper;
+import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.TransactionServiceWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -24,16 +24,16 @@ import reactor.core.publisher.Mono;
 public class OverdraftTransactionServiceImpl implements OverdraftTransactionService {
     private final OverdraftTransferPipeline overdraftTransferPipeline;
     private final InternalAccountQueryServiceController internalAccountService;
-    private final TransferServiceWrapper transferServiceWrapper;
+    private final TransactionServiceWrapper transactionServiceWrapper;
     private final AccountServiceController accountServiceController;
 
     public OverdraftTransactionServiceImpl(OverdraftTransferPipeline overdraftTransferPipeline,
                                            InternalAccountQueryServiceController internalAccountService,
-                                           TransferServiceWrapper transferServiceWrapper,
+                                           TransactionServiceWrapper transactionServiceWrapper,
                                            AccountServiceController accountServiceController) {
         this.overdraftTransferPipeline = overdraftTransferPipeline;
         this.internalAccountService = internalAccountService;
-        this.transferServiceWrapper = transferServiceWrapper;
+        this.transactionServiceWrapper = transactionServiceWrapper;
         this.accountServiceController = accountServiceController;
     }
 
@@ -70,10 +70,11 @@ public class OverdraftTransactionServiceImpl implements OverdraftTransactionServ
                                             .getFxProfitInternalAccountId()));
                 })
                 .flatMap(request ->
-                        transferServiceWrapper.answer(
+                        transactionServiceWrapper.answer(
                                 overdraftTransferPipeline::transferOverdraft,
                                 request,
-                                securityRequest
+                                securityRequest,
+                                TransactionCreationPipelineResult.class
                         ));
     }
 }

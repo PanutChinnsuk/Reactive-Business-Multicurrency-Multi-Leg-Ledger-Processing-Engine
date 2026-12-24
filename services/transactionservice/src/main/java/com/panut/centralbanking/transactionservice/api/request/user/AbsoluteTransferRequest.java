@@ -1,4 +1,4 @@
-package com.panut.centralbanking.transactionservice.api.request;
+package com.panut.centralbanking.transactionservice.api.request.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.panut.centralbanking.transactionservice.application.kafkalistener.paymentservice.data.PaymentEvent;

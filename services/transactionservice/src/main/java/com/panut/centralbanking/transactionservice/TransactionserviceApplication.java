@@ -1,10 +1,6 @@
 package com.panut.centralbanking.transactionservice;
 
 
-import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
-import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
-import com.panut.centralbanking.transactionservice.application.transactions.transaction.implement.CommonTransactionServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -12,8 +8,6 @@ import org.springframework.boot.security.autoconfigure.ReactiveUserDetailsServic
 import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
-
-import java.math.BigDecimal;
 
 @SpringBootApplication(exclude = {
 		UserDetailsServiceAutoConfiguration.class,

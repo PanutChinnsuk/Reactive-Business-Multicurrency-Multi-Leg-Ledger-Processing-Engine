@@ -1,4 +1,4 @@
-package com.panut.centralbanking.transactionservice.api.request;
+package com.panut.centralbanking.transactionservice.api.request.user;
 
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.InternalTransferCurrencyPair;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.policies.CustomTransferDataPolicy;

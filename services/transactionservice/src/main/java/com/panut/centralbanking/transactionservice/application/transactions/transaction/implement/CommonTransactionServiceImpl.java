@@ -2,14 +2,14 @@ package com.panut.centralbanking.transactionservice.application.transactions.tra
 
 import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
-import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
+import com.panut.centralbanking.transactionservice.api.request.user.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.application.audit.aspect.anno.AuditOperation;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.LedgerCode;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.TransferPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.PipelineTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.CommonTransactionService;
-import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.TransferServiceWrapper;
+import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.TransactionServiceWrapper;
 import com.panut.centralbanking.transactionservice.core.TransactionType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -20,12 +20,12 @@ import reactor.core.publisher.Mono;
 @Transactional(propagation = Propagation.REQUIRED)
 public class CommonTransactionServiceImpl implements CommonTransactionService {
     private final TransferPipeline transferPipeline;
-    private final TransferServiceWrapper transferServiceWrapper;
+    private final TransactionServiceWrapper transactionServiceWrapper;
 
     public CommonTransactionServiceImpl(TransferPipeline transferPipeline,
-                                        TransferServiceWrapper transferServiceWrapper) {
+                                        TransactionServiceWrapper transactionServiceWrapper) {
         this.transferPipeline = transferPipeline;
-        this.transferServiceWrapper = transferServiceWrapper;
+        this.transactionServiceWrapper = transactionServiceWrapper;
 
     }
 
@@ -41,11 +41,12 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
             final OperationSecurityRequest securityRequest,
             final LedgerCode ledgerCode,
             final TransactionType transactionType) {
-        return transferServiceWrapper
+        return transactionServiceWrapper
                 .answer(transferPipeline::transfer,
                         requestToData(r).withSingleLedgerCode(ledgerCode)
                                 .withTransactionType(transactionType),
-                        securityRequest);
+                        securityRequest,
+                        TransactionCreationPipelineResult.class);
     }
 
     @Override

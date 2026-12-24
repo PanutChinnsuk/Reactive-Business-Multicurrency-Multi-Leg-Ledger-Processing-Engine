@@ -2,7 +2,7 @@ package com.panut.centralbanking.transactionservice.application.transactions.tra
 
 import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
-import com.panut.centralbanking.transactionservice.api.request.OverdraftTransferRequest;
+import com.panut.centralbanking.transactionservice.api.request.user.OverdraftTransferRequest;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import reactor.core.publisher.Mono;
 

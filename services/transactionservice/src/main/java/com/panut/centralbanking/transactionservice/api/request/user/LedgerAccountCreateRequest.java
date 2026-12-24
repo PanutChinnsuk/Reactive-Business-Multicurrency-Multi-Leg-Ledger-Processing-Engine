@@ -1,4 +1,4 @@
-package com.panut.centralbanking.transactionservice.api.request;
+package com.panut.centralbanking.transactionservice.api.request.user;
 
 import com.panut.centralbanking.transactionservice.core.LedgerType;
 import jakarta.validation.constraints.NotBlank;

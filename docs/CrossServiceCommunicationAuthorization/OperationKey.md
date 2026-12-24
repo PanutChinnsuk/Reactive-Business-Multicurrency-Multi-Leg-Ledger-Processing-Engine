@@ -6,6 +6,10 @@ The annotation defines the expected operation key against which the supplied req
 
 For example, an authorized transaction creation operation can require a specific operation key as follows:
 
+**Note:** When using the annotation, the first parameter of the annotated controller method or calling method must be of type `OperationSecurityRequest.class`, which carries the supplied operation key for validation. The annotation can be annotated anywhere and not just limited to the controller. <br>
+
+`OperationSecurityRequest.class` currently provides 2 default fields, which are idempotency key and optional operation key.
+
 ```java
 @PostMapping("/internal")
 @ValidateMatchedOperationKeyExpectsMono(operationKey = "default")

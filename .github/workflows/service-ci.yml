@@ -25,6 +25,7 @@ jobs:
           - securitygatewayservice
           - userservice
           - authenticationservice
+          - ticketservice
 
     services:
       mysql:

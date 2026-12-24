@@ -1,4 +1,4 @@
-package com.panut.centralbanking.transactionservice.api.request;
+package com.panut.centralbanking.transactionservice.api.request.user;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class SameCurrencyTransferRequest {
+public class ForeignBuyBaseTransferRequest {
     @NotBlank
     private String fromAccountId;
 
@@ -21,5 +21,5 @@ public class SameCurrencyTransferRequest {
 
     @NotNull
     @Positive
-    private BigDecimal amount;
+    private BigDecimal foreignAmount;
 }

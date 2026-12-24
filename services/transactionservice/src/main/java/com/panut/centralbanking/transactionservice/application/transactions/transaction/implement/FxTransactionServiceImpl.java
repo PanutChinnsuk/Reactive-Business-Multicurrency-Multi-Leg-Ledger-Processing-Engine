@@ -2,9 +2,7 @@ package com.panut.centralbanking.transactionservice.application.transactions.tra
 
 import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
-import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
-import com.panut.centralbanking.transactionservice.api.request.BaseBuyForeignTransferRequest;
-import com.panut.centralbanking.transactionservice.api.request.ForeignBuyBaseTransferRequest;
+import com.panut.centralbanking.transactionservice.api.request.user.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.api.service.internalaccount.InternalAccountQueryServiceController;
 import com.panut.centralbanking.transactionservice.application.audit.aspect.anno.AuditOperation;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.FxTransferPipeline;
@@ -12,27 +10,25 @@ import com.panut.centralbanking.transactionservice.application.transactions.pipe
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.ForeignBuyBaseTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.FxTransactionService;
-import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.TransferServiceWrapper;
+import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.TransactionServiceWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
-
-import java.math.BigDecimal;
 
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
 public class FxTransactionServiceImpl implements FxTransactionService {
     private final FxTransferPipeline fxTransferPipeline;
     private final InternalAccountQueryServiceController internalAccountService;
-    private final TransferServiceWrapper transferServiceWrapper;
+    private final TransactionServiceWrapper transactionServiceWrapper;
 
     public FxTransactionServiceImpl(FxTransferPipeline fxTransferPipeline,
                                     InternalAccountQueryServiceController internalAccountService,
-                                    TransferServiceWrapper transferServiceWrapper) {
+                                    TransactionServiceWrapper transactionServiceWrapper) {
         this.fxTransferPipeline = fxTransferPipeline;
         this.internalAccountService = internalAccountService;
-        this.transferServiceWrapper = transferServiceWrapper;
+        this.transactionServiceWrapper = transactionServiceWrapper;
     }
 
     private ForeignBuyBaseTransferData foreignBuyBaseTransferData(final AbsoluteTransferRequest r) {
@@ -59,10 +55,11 @@ public class FxTransactionServiceImpl implements FxTransactionService {
                             .withInternalFxClearingAccountId(internalAccounts.getFxClearingInternalAccountId());
                 })
                 .flatMap(request ->
-                        transferServiceWrapper.answer(
+                        transactionServiceWrapper.answer(
                                 fxTransferPipeline::foreignBuyBase,
                                 request,
-                                securityRequest
+                                securityRequest,
+                                TransactionCreationPipelineResult.class
                         ));
     }
 
@@ -78,10 +75,11 @@ public class FxTransactionServiceImpl implements FxTransactionService {
                             .withInternalClearingAccountId(internalAccounts.getFxClearingInternalAccountId());
                 })
                 .flatMap(request ->
-                        transferServiceWrapper.answer(
+                        transactionServiceWrapper.answer(
                                 fxTransferPipeline::baseBuyForeign,
                                 request,
-                                securityRequest
+                                securityRequest,
+                                TransactionCreationPipelineResult.class
                         ));
     }
 }

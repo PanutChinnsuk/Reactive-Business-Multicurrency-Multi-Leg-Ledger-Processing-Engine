@@ -1,7 +1,7 @@
 package com.panut.centralbanking.transactionservice.application.ledgeraccount.implement;
 
 import com.panut.centralbanking.appcore.common.response.CommonResult;
-import com.panut.centralbanking.transactionservice.api.request.LedgerAccountCreateRequest;
+import com.panut.centralbanking.transactionservice.api.request.user.LedgerAccountCreateRequest;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.LedgerAccountRepositoryManager;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.query.LedgerAccountQuery;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.service.LedgerAccountCreateService;

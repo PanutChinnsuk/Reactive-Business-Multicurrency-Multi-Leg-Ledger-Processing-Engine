@@ -4,8 +4,7 @@ package com.panut.centralbanking.transactionservice.application.kafkalistener.pa
 import com.panut.centralbanking.appcore.kafka.topics.KafkaWorkerConstant;
 import com.panut.centralbanking.appcore.kafka.topics.SharedKafkaTopics;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
-import com.panut.centralbanking.appsecuritycore.operationsecurity.aspect.annotations.parameteridentity.OperationKeyRequest;
-import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
+import com.panut.centralbanking.transactionservice.api.request.user.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.application.idempotency.IdempotencyService;
 import com.panut.centralbanking.transactionservice.application.kafkalistener.paymentservice.data.PaymentEvent;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.CommonTransactionService;

@@ -1,12 +1,12 @@
 package com.panut.centralbanking.transactionservice.api.controller.action;
 
 import com.panut.centralbanking.appcore.common.response.CommonResult;
+import com.panut.centralbanking.appcore.rest.ResponseWrappers;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.aspect.annotations.ValidateMatchedOperationKeyExpectsMono;
-import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
-import com.panut.centralbanking.transactionservice.api.request.InternalLinearTransferRequest;
-import com.panut.centralbanking.transactionservice.api.request.OverdraftTransferRequest;
-import com.panut.centralbanking.transactionservice.application.audit.aspect.anno.AuditOperation;
+import com.panut.centralbanking.transactionservice.api.request.user.AbsoluteTransferRequest;
+import com.panut.centralbanking.transactionservice.api.request.user.InternalLinearTransferRequest;
+import com.panut.centralbanking.transactionservice.api.request.user.OverdraftTransferRequest;
 import com.panut.centralbanking.transactionservice.application.idempotency.IdempotencyService;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.*;
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping("/action/v1")
+@RequestMapping("transaction/v1/transfer")
 @PreAuthorize("hasAnyAuthority('ADMIN')")
 public class TransferActionController {
     private final IdempotencyService idempotencyService;
@@ -45,10 +45,6 @@ public class TransferActionController {
         this.internalLinearTransactionService = internalLinearTransactionService;
     }
 
-    public ResponseEntity<CommonResult<TransactionCreationPipelineResult>>
-    wrapResponseEntity(final CommonResult<TransactionCreationPipelineResult> any) {
-        return new ResponseEntity<>(any, HttpStatus.OK);
-    }
 
 
     @PostMapping("/same-currency")
@@ -58,7 +54,7 @@ public class TransferActionController {
            @RequestBody @Valid final OperationSecurityRequest securityRequest,
            @RequestBody @Valid final AbsoluteTransferRequest r) {
         return commonTransactionService.sameCurrencyTransfer(r, securityRequest)
-                .map(this::wrapResponseEntity);
+                .map(ResponseWrappers::wrapResponseEntity);
     }
 
     @PostMapping("/same-currency-asset")
@@ -68,7 +64,7 @@ public class TransferActionController {
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
         return commonTransactionService.sameCurrencyAsset(r, securityRequest)
-                .map(this::wrapResponseEntity);
+                .map(ResponseWrappers::wrapResponseEntity);
     }
 
     @PostMapping("/same-currency-expense")
@@ -78,7 +74,7 @@ public class TransferActionController {
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
         return commonTransactionService.sameCurrencyExpense(r, securityRequest)
-                .map(this::wrapResponseEntity);
+                .map(ResponseWrappers::wrapResponseEntity);
     }
 
     @PostMapping("/foreign-to-base")
@@ -88,7 +84,7 @@ public class TransferActionController {
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
         return fxTransactionService.foreignBuyBase(r, securityRequest)
-                .map(this::wrapResponseEntity);
+                .map(ResponseWrappers::wrapResponseEntity);
     }
 
     @PostMapping("/base-to-foreign")
@@ -98,7 +94,7 @@ public class TransferActionController {
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
         return fxTransactionService.baseBuyForeign(r, securityRequest)
-                .map(this::wrapResponseEntity);
+                .map(ResponseWrappers::wrapResponseEntity);
     }
 
     @PostMapping("/foreign-to-foreign")
@@ -108,7 +104,7 @@ public class TransferActionController {
             @RequestBody @Valid final OperationSecurityRequest securityRequest,
             @RequestBody @Valid final AbsoluteTransferRequest r) {
         return fxToFxTransactionService.foreignToForeign(r, securityRequest)
-                .map(this::wrapResponseEntity);
+                .map(ResponseWrappers::wrapResponseEntity);
     }
 
     @PostMapping("/overdraft")
@@ -119,7 +115,7 @@ public class TransferActionController {
             @RequestBody @Valid final OverdraftTransferRequest r) {
         return overdraftTransactionService.transferOverdraft(
                 r, securityRequest
-        ).map(this::wrapResponseEntity);
+        ).map(ResponseWrappers::wrapResponseEntity);
     }
 
     @PostMapping("/internal")
@@ -130,6 +126,6 @@ public class TransferActionController {
             @RequestBody @Valid final InternalLinearTransferRequest r) {
         return internalLinearTransactionService
                 .linear(r, securityRequest)
-                .map(this::wrapResponseEntity);
+                .map(ResponseWrappers::wrapResponseEntity);
     }
 }

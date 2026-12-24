@@ -4,19 +4,15 @@ import com.panut.centralbanking.appcore.integrationtest.SeededDatabase;
 import com.panut.centralbanking.appcore.kafka.topics.KafkaWorker;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
 import com.panut.centralbanking.transactionservice.IntegrationDevTest;
-import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
+import com.panut.centralbanking.transactionservice.api.request.user.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.api.service.account.AccountServiceController;
 import com.panut.centralbanking.transactionservice.api.service.account.request.GetAccountsInfoForTransactionRequest;
-import com.panut.centralbanking.transactionservice.api.service.fxRate.request.FxRateGetLatestRequest;
 import com.panut.centralbanking.transactionservice.application.idempotency.IdempotencyService;
 import com.panut.centralbanking.transactionservice.application.kafkalistener.paymentservice.PaymentEventListenerHandler;
 import com.panut.centralbanking.transactionservice.application.kafkalistener.paymentservice.data.PaymentEvent;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.TransferPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.PipelineTransferData;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.implement.CommonTransactionServiceImpl;
-import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.CommonTransactionService;
-import com.panut.centralbanking.transactionservice.core.TransactionType;
 import com.panut.centralbanking.transactionservice.core.kafkaprocessor.TopicType;
 import com.panut.centralbanking.transactionservice.integration.transaction.utils.DataBuilder;
 import org.junit.jupiter.api.Test;
@@ -27,7 +23,6 @@ import reactor.test.StepVerifier;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.UUID;
 
