@@ -6,6 +6,7 @@ import com.panut.centralbanking.transactionservice.api.request.OverdraftTransfer
 import com.panut.centralbanking.transactionservice.api.service.account.AccountServiceController;
 import com.panut.centralbanking.transactionservice.api.service.account.request.OverdraftLookupRequest;
 import com.panut.centralbanking.transactionservice.api.service.internalaccount.InternalAccountQueryServiceController;
+import com.panut.centralbanking.transactionservice.application.audit.aspect.anno.AuditOperation;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.OverdraftTransferPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.OverdraftTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
@@ -57,6 +58,7 @@ public class OverdraftTransactionServiceImpl implements OverdraftTransactionServ
     }
 
     @Override
+    @AuditOperation("transferOverdraft")
     public Mono<CommonResult<TransactionCreationPipelineResult>> transferOverdraft(
             final OverdraftTransferRequest r,
             final OperationSecurityRequest securityRequest) {

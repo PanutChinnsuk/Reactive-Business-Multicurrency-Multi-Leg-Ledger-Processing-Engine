@@ -6,6 +6,7 @@ import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferR
 import com.panut.centralbanking.transactionservice.api.request.BaseBuyForeignTransferRequest;
 import com.panut.centralbanking.transactionservice.api.request.ForeignBuyBaseTransferRequest;
 import com.panut.centralbanking.transactionservice.api.service.internalaccount.InternalAccountQueryServiceController;
+import com.panut.centralbanking.transactionservice.application.audit.aspect.anno.AuditOperation;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.FxTransferPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.BaseBuyForeignTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.ForeignBuyBaseTransferData;
@@ -47,6 +48,7 @@ public class FxTransactionServiceImpl implements FxTransactionService {
     }
 
     @Override
+    @AuditOperation("foreignBuyBase")
     public Mono<CommonResult<TransactionCreationPipelineResult>> foreignBuyBase(
             final AbsoluteTransferRequest r,
             final OperationSecurityRequest securityRequest) {
@@ -65,6 +67,7 @@ public class FxTransactionServiceImpl implements FxTransactionService {
     }
 
     @Override
+    @AuditOperation("baseBuyForeign")
     public Mono<CommonResult<TransactionCreationPipelineResult>> baseBuyForeign(
             final AbsoluteTransferRequest r,
             final OperationSecurityRequest securityRequest) {

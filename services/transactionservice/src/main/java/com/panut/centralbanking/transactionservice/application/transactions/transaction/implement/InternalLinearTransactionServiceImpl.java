@@ -3,6 +3,7 @@ package com.panut.centralbanking.transactionservice.application.transactions.tra
 import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
 import com.panut.centralbanking.transactionservice.api.request.InternalLinearTransferRequest;
+import com.panut.centralbanking.transactionservice.application.audit.aspect.anno.AuditOperation;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.InternalTransferPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.InternalLinearTransferPipelineData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
@@ -27,6 +28,7 @@ public class InternalLinearTransactionServiceImpl implements InternalLinearTrans
 
 
     @Override
+    @AuditOperation("internalLinear")
     public Mono<CommonResult<TransactionCreationPipelineResult>>
     linear(final InternalLinearTransferRequest r,
            final OperationSecurityRequest securityRequest) {

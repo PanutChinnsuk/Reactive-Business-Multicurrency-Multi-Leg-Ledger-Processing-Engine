@@ -3,7 +3,7 @@ package com.panut.centralbanking.transactionservice.application.transactions.tra
 import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
 import com.panut.centralbanking.transactionservice.api.request.AbsoluteTransferRequest;
-import com.panut.centralbanking.transactionservice.application.idempotency.IdempotencyService;
+import com.panut.centralbanking.transactionservice.application.audit.aspect.anno.AuditOperation;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.LedgerCode;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.TransferPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.PipelineTransferData;
@@ -35,6 +35,7 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
                 r.getTargetAccountId(), r.getAmount());
     }
 
+
     private Mono<CommonResult<TransactionCreationPipelineResult>> answer(
             final AbsoluteTransferRequest r,
             final OperationSecurityRequest securityRequest,
@@ -47,14 +48,19 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
                         securityRequest);
     }
 
-    public Mono<CommonResult<TransactionCreationPipelineResult>> sameCurrencyTransfer(final AbsoluteTransferRequest r,
-                                                   final OperationSecurityRequest securityRequest) {
+    @Override
+    @AuditOperation("sameCurrencyTransfer")
+    public Mono<CommonResult<TransactionCreationPipelineResult>> sameCurrencyTransfer(
+            final AbsoluteTransferRequest r,
+            final OperationSecurityRequest securityRequest) {
         return answer(r,
                 securityRequest,
                 LedgerCode.COMMON_TRANSFER,
                 TransactionType.TRANSFER);
     }
 
+    @Override
+    @AuditOperation("sameCurrencyExpense")
     public Mono<CommonResult<TransactionCreationPipelineResult>> sameCurrencyExpense(final AbsoluteTransferRequest r,
                                                                        final OperationSecurityRequest securityRequest) {
         return answer(r,
@@ -63,6 +69,8 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
                 TransactionType.ASSET_EXPENSE);
     }
 
+    @Override
+    @AuditOperation("sameCurrencyAsset")
     public Mono<CommonResult<TransactionCreationPipelineResult>> sameCurrencyAsset(final AbsoluteTransferRequest r,
                                                                      final OperationSecurityRequest securityRequest) {
         return answer(r,
