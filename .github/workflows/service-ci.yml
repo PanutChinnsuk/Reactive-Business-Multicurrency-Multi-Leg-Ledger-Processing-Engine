@@ -74,6 +74,10 @@ jobs:
           mvn -f cores/appsecuritycore/pom.xml clean install -DskipTests
           mvn -f cores/appcurrencycore/pom.xml clean install -DskipTests
 
+      - name: Install parent pom
+        run: |
+          mvn -f pom.xml install -DskipTests
+
       - name: Test services
         run: |
           mvn -f services/${{ matrix.service }}/pom.xml clean verify
