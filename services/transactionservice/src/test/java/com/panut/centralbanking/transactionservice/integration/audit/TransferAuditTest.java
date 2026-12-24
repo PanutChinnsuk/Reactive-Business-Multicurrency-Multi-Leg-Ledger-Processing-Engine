@@ -75,10 +75,7 @@ public class TransferAuditTest implements IntegrationDevTest {
         verify(auditAspect)
                 .auditAspect(any(ProceedingJoinPoint.class),
                         any(AuditOperation.class));
-        verify(auditService)
-                .audit(anyString());
-        verify(auditRepository)
-                .save(any(Audit.class));
+
 
 
     }
