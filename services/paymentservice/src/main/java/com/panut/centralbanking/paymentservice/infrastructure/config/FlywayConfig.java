@@ -9,9 +9,9 @@ import org.springframework.context.annotation.Configuration;
 public class FlywayConfig {
 
 
-    @Bean(initMethod = "migrate")
+    @Bean
     public Flyway flyway(R2dbcProperties r2dbcProperties) {
-        return Flyway.configure()
+        Flyway flyway = Flyway.configure()
                 .dataSource(
                         r2dbcProperties.getUrl().replace(
                                 "r2dbc", "jdbc"
@@ -22,5 +22,8 @@ public class FlywayConfig {
                 .batch(true)
                 .table("payment_service_flyway_history")
                 .load();
+
+        flyway.migrate();
+        return flyway;
     }
 }

@@ -26,6 +26,7 @@ public class FlywayConfig {
                 .baselineOnMigrate(true)
                 .table("transaction_service_flyway_history")
                 .load();
+
         flyway.migrate();
 
 
