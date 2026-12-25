@@ -1,4 +1,4 @@
-package com.panut.centralbanking.transactionservice.integration.transaction;
+package com.panut.centralbanking.transactionservice.integration.transaction.instructionbased;
 
 import com.panut.centralbanking.appcurrencycore.CurrencyCode;
 import com.panut.centralbanking.transactionservice.IntegrationDevTest;
@@ -13,15 +13,14 @@ import com.panut.centralbanking.transactionservice.application.calculations.conv
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.LedgerCode;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.InternalTransferPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.InternalLinearTransferPipelineData;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.policies.CustomTransferDataPolicy;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.CustomAccountAccumulateContext;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.CustomInternalAccountProfitContext;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.policies.CustomPerAccountFxTransferDataPolicy;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.policies.CustomPerAccountTransferDataPolicy;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.policies.ledger.CustomTransferLedgerPolicy;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.policies.ledger.TransferLedgerPolicyEnum;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.entry.CustomTransferDataPolicy;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.context.CustomInternalAccountProfitContext;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.truthsource.CustomPerAccountFxTransferDataPolicy;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.entry.CustomPerAccountTransferDataPolicy;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.ledger.CustomTransferLedgerPolicy;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.ledger.enums.TransferLedgerPolicyEnum;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.CustomAccountTransferData;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.CustomAccountTransferDataFxContext;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.context.CustomAccountTransferDataFxContext;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.register.data.pre.FxRateData;
 import com.panut.centralbanking.transactionservice.core.FxDirection;
@@ -47,12 +46,13 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.panut.centralbanking.transactionservice.integration.transaction.utils.CustomAccountTransferDataBuilder.customAccountTransferData;
 import static org.mockito.Mockito.*;
 
 
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class TransactionInternalTransferPipelineLinearTest implements IntegrationDevTest {
+public class MultiLegProcessingTest implements IntegrationDevTest {
     @Autowired
     private InternalTransferPipeline internalTransferPipeline;
 
@@ -127,55 +127,6 @@ public class TransactionInternalTransferPipelineLinearTest implements Integratio
 
 
 
-    private CustomAccountTransferData customAccountTransferData(String accountId,
-                                                                BigDecimal amount,
-                                                                TransactionLineDirection direction,
-                                                                String optionalUniqueIdentityKey) {
-        return new CustomAccountTransferData(accountId,
-                amount,
-                null,
-                LedgerCode.COMMON_TRANSFER,
-                direction,
-                optionalUniqueIdentityKey,
-                null,
-                null,
-                null,
-                null);
-    }
-
-    private CustomAccountTransferData customAccountTransferData(String accountId,
-                                                                BigDecimal amount,
-                                                                TransactionLineDirection direction) {
-        return customAccountTransferData(accountId, amount,
-                direction, null);
-    }
-
-    private CustomAccountTransferData customAccountTransferData(String accountId,
-                                                                BigDecimal amount,
-                                                                BigDecimal convertedAmount,
-                                                                TransactionLineDirection direction,
-                                                                String optionalUniqueIdentityKey) {
-        return new CustomAccountTransferData(accountId,
-                amount,
-                convertedAmount,
-                LedgerCode.COMMON_TRANSFER,
-                direction,
-                optionalUniqueIdentityKey,
-                null,
-                null,
-                null,
-                null);
-    }
-
-    private CustomAccountTransferData customAccountTransferData(String accountId,
-                                                                BigDecimal amount,
-                                                                BigDecimal convertedAmount,
-                                                                TransactionLineDirection direction) {
-        return customAccountTransferData(accountId, amount, convertedAmount, direction,
-                null);
-    }
-
-
 
     private InternalLinearTransferPipelineData linearAtoB() {
         List<CustomAccountTransferData> perAccounts = List.of(
@@ -189,7 +140,7 @@ public class TransactionInternalTransferPipelineLinearTest implements Integratio
 
         return new InternalLinearTransferPipelineData(perAccounts,
                 defaultTransferPolicy(),
-                null, null);
+                null, null, null);
     }
 
     private InternalLinearTransferPipelineData linearBaseBuyForeignWithConvertedAmount(BigDecimal baseAmount,
@@ -213,7 +164,7 @@ public class TransactionInternalTransferPipelineLinearTest implements Integratio
 
         return new InternalLinearTransferPipelineData(perAccounts,
                 defaultTransferPolicy(),
-                null, null);
+                null, null, null);
     }
 
     private InternalLinearTransferPipelineData linearBaseBuyForeign(BigDecimal baseAmount,
@@ -244,7 +195,7 @@ public class TransactionInternalTransferPipelineLinearTest implements Integratio
 
         return new InternalLinearTransferPipelineData(perAccounts,
                 defaultTransferPolicy(),
-                null, null);
+                null, null, null);
     }
 
     private InternalLinearTransferPipelineData linearForeignBuyBase(BigDecimal foreignAmount,
@@ -283,7 +234,7 @@ public class TransactionInternalTransferPipelineLinearTest implements Integratio
 
         return new InternalLinearTransferPipelineData(perAccounts,
                 defaultTransferPolicy(),
-                fillDebitPolicy(internal2), null);
+                fillDebitPolicy(internal2), null, null);
     }
 
 
@@ -509,7 +460,7 @@ public class TransactionInternalTransferPipelineLinearTest implements Integratio
                         new CustomTransferLedgerPolicy(TransferLedgerPolicyEnum.CONTINUE_TRANSACTION)
                                 .continueTransaction(toForeignSecond,
                                         accumelatedToClearingDebitSecond).order(5)
-                ), null
+                ), null, null
 
         );
     }
@@ -595,7 +546,7 @@ public class TransactionInternalTransferPipelineLinearTest implements Integratio
 
         return new InternalLinearTransferPipelineData(perAccounts,
                 defaultTransferPolicy(),
-                null, null);
+                null, null, null);
     }
 
 
@@ -614,7 +565,7 @@ public class TransactionInternalTransferPipelineLinearTest implements Integratio
 
     private Map<String, CustomAccountTransferData> getCustomAccountTransferDataMap
             (InternalLinearTransferPipelineData data) {
-        return data.getCustomDatas()
+        return data.getCustomData()
                 .stream()
                 .collect(Collectors.toMap(
                         a -> a.getAccountId(),
@@ -855,7 +806,7 @@ public class TransactionInternalTransferPipelineLinearTest implements Integratio
 
             List<FxDirection> tracked = trackedDirections.stream()
                     .map(a -> a.getFxDirection()).toList();
-            List<FxDirection> fromData = data.getCustomDatas()
+            List<FxDirection> fromData = data.getCustomData()
                     .stream()
                     .filter(a -> a.getFxContext() != null)
                     .map(a -> a.getFxContext().getDirectionForFx())

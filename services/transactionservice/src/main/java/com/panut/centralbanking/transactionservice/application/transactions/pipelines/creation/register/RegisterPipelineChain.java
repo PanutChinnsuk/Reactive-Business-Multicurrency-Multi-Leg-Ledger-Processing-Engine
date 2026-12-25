@@ -10,16 +10,16 @@ import java.util.List;
 @NoArgsConstructor
 @Getter
 class RegisterPipelineChain {
-    private List<TransactionLineCreateData> lineDatas;
+    private List<TransactionLineCreateData> lineData;
 
 
 
 
 
 
-    public Mono<RegisterPipelineChain> lineDatas(List<TransactionLineCreateData> lineDatas) {
+    public Mono<RegisterPipelineChain> lineData(List<TransactionLineCreateData> lineData) {
         return Mono.defer(() -> {
-            this.lineDatas = lineDatas;
+            this.lineData = lineData;
             return Mono.just(this);
         });
     }

@@ -30,9 +30,9 @@ public class TransactionLineConnectionFactory {
 
 
     public Mono<List<TransactionLine>> multiRowInsert(final Transaction transaction,
-                                     final List<TransactionLineCreateData> datas) {
+                                     final List<TransactionLineCreateData> dataList) {
         return databaseClient.inConnection(conn -> {
-            var lines = datas.stream()
+            var lines = dataList.stream()
                     .map(data -> TransactionLine.builder()
                             .identity(data.getIdentity())
                             .transactionId(transaction.getId())
@@ -87,10 +87,10 @@ public class TransactionLineConnectionFactory {
 
                         /// SELF REMINDER: SWITCHED TO -> QUERY ON END, CHECK IF ENTRIES SIZE MATCHED
                         /// INSTEAD OF RELYING ON FETCH'S ROW INSERTED (IF REQUIRED)
-                        if (row.intValue() != datas.size() || lines.size() != datas.size())
+                        if (row.intValue() != dataList.size() || lines.size() != dataList.size())
                             throw new CriticalFailureException("Multi row inserted size does not " +
-                                    "matched original line datas' size. Row inserted: %s, original size: %s, mapped to lines size: %s"
-                                            .formatted(row, datas.size(), lines.size()));
+                                    "matched original line data's size. Row inserted: %s, original size: %s, mapped to lines size: %s"
+                                            .formatted(row, dataList.size(), lines.size()));
 
                         return row;
                     })

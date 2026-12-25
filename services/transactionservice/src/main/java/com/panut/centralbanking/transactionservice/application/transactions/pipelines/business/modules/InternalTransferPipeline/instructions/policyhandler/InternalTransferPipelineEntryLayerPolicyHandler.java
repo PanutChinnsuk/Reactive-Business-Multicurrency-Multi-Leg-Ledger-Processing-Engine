@@ -1,15 +1,14 @@
-package com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline;
+package com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.policyhandler;
 
-import com.panut.centralbanking.appcurrencycore.CurrencyCode;
 import com.panut.centralbanking.transactionservice.api.service.account.response.GetAccountsInfoForTransactionResponse;
 import com.panut.centralbanking.transactionservice.api.service.account.response.queryresult.AccountInfoForTransactionQueryResult;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.policies.CustomTransferDataPolicy;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.entry.CustomTransferDataPolicy;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.CustomAccountTransferData;
 
 import java.util.List;
 import java.util.Set;
 
-public class InternalTransferPipelinePolicies {
+public class InternalTransferPipelineEntryLayerPolicyHandler {
 
     public static void applyTransferPolicyValidation(final GetAccountsInfoForTransactionResponse response,
                                                final Set<CustomTransferDataPolicy> policies) {
@@ -24,8 +23,8 @@ public class InternalTransferPipelinePolicies {
     }
 
     public static void applyPerAccountPolicyValidation(final GetAccountsInfoForTransactionResponse response,
-                                                 final List<CustomAccountTransferData> perAccountDatas) {
-        perAccountDatas.stream().filter(data ->
+                                                 final List<CustomAccountTransferData> perAccountData) {
+        perAccountData.stream().filter(data ->
                         data.getPerAccountPolicies() != null &&
                         !data.getPerAccountPolicies().isEmpty())
                 .forEach(data -> {

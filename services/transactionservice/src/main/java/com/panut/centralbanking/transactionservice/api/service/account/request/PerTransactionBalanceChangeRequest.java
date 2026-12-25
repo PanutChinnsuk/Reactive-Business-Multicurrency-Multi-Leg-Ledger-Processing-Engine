@@ -13,5 +13,5 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PerTransactionBalanceChangeRequest {
-    private List<BalanceChangeData> balanceChangeDatas;
+    private List<BalanceChangeData> balanceChangeData;
 }

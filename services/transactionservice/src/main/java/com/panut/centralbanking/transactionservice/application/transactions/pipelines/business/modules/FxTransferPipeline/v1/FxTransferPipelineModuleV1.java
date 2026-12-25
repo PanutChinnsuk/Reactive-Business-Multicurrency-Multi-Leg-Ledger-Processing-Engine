@@ -84,23 +84,23 @@ public class FxTransferPipelineModuleV1 {
                     log.info("defaultForeignBuyBase, totalClearing {}",
                             totalClearing);
 
-                    List<AccountData> accountDatas = new ArrayList<>();
-                    accountDatas.add(AccountData.V1.linearDebit(fromAccount,
+                    List<AccountData> accountData = new ArrayList<>();
+                    accountData.add(AccountData.V1.linearDebit(fromAccount,
                             uncovertedForeignAmount,
                             ledgerAccountId));
-                    accountDatas.add(AccountData.V1.linearCredit(toAccount,
+                    accountData.add(AccountData.V1.linearCredit(toAccount,
                             convertedForeignAmount,
                             ledgerAccountId));
-                    accountDatas.add(AccountData.V1.linearCredit(internalProfitAccount,
+                    accountData.add(AccountData.V1.linearCredit(internalProfitAccount,
                             convertedProfitAmount,
                             ledgerAccountId));
 
                     if (uncovertedForeignAmount.compareTo(totalCredit) > 0) {
-                        accountDatas.add(AccountData.V1.linearClearingCredit(internalFxClearing,
+                        accountData.add(AccountData.V1.linearClearingCredit(internalFxClearing,
                                 totalClearing,
                                 ledgerAccountId));
                     }else {
-                        accountDatas.add(AccountData.V1.linearClearingDebit(internalFxClearing,
+                        accountData.add(AccountData.V1.linearClearingDebit(internalFxClearing,
                                 totalClearing,
                                 ledgerAccountId));
                     }
@@ -110,7 +110,7 @@ public class FxTransferPipelineModuleV1 {
 
 
                     return new PreTransactionRegisterData(FIXED_TRANSACTION_TYPE,
-                            accountDatas, chain.getFxRateData());
+                            accountData, chain.getFxRateData());
                 })
                 .doOnNext(a -> log.info("pre register fx transfer pipeline"))
                 .flatMap(transactionRegisterPipeline::register);
@@ -145,7 +145,7 @@ public class FxTransferPipelineModuleV1 {
                             baseAmount);
 
 
-                    List<AccountData> accountDatas = List.of(
+                    List<AccountData> accountData = List.of(
                             AccountData.V1.linearDebit(fromAccount,
                                     baseAmount,
                                     ledgerAccountId),
@@ -164,7 +164,7 @@ public class FxTransferPipelineModuleV1 {
 
 
                     return new PreTransactionRegisterData(FIXED_TRANSACTION_TYPE,
-                            accountDatas, chain.getFxRateData());
+                            accountData, chain.getFxRateData());
                 })
                 .doOnNext(a -> log.info("pre register fx transfer pipeline"))
                 .flatMap(transactionRegisterPipeline::register);

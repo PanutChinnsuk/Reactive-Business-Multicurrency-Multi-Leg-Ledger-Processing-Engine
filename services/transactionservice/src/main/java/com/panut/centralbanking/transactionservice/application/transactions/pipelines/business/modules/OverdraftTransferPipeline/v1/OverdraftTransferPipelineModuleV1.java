@@ -32,7 +32,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.aspectj.weaver.ast.Or;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
@@ -45,7 +44,7 @@ import java.util.Map;
 @Data
 @AllArgsConstructor
 class Entry {
-    public List<AccountData> accountDatas;
+    public List<AccountData> accountData;
     public String ledgerAccountId;
     public AccountInfoForTransactionQueryResult collectorAccount;
     public AccountInfoForTransactionQueryResult fromAccount;
@@ -210,12 +209,12 @@ public class OverdraftTransferPipelineModuleV1 {
                     var clearing = chain.getPossibleClearingAccounts()
                             .getFxClearingInternalAccountId();
 
-                    entry.accountDatas.add(AccountData.V1
+                    entry.accountData.add(AccountData.V1
                             .defaultValue(clearing, entry.originalAmount,
                                     entry.modifyingAmount,
                                     entry.ledgerAccountId,
                                     TransactionLineDirection.CLEARING_DEBIT));
-                    entry.accountDatas.add(AccountData.V1
+                    entry.accountData.add(AccountData.V1
                             .defaultValue(clearing,
                                     entry.originalAmount,
                                     entry.originalAmount,
@@ -236,18 +235,18 @@ public class OverdraftTransferPipelineModuleV1 {
                             .linearCredit(entry.collectorAccount,
                                     entry.modifyingAmount,
                                     entry.ledgerAccountId);
-                    entry.accountDatas.add(collector);
-                    entry.accountDatas.add(fromAccoutData);
+                    entry.accountData.add(collector);
+                    entry.accountData.add(fromAccoutData);
 
 
-                    log.info("final account datas size, {}", entry.accountDatas.size());
+                    log.info("final account data size, {}", entry.accountData.size());
                     log.info("original amount: {}", entry.originalAmount);
                     log.info("modifyingAmount: {}", entry.modifyingAmount);
 
 
                     var registerData = new PreTransactionRegisterData(
                              TransactionType.OVERDRAFT_PAYMENT,
-                            entry.accountDatas, fxRateData
+                            entry.accountData, fxRateData
                      ).withTransactionOverdraftContext(toOverdraftContext(data));
 
                     return registerPipeline.register(registerData);
@@ -277,8 +276,8 @@ public class OverdraftTransferPipelineModuleV1 {
                             .linearCredit(entry.collectorAccount,
                                     entry.modifyingAmount,
                                     entry.ledgerAccountId);
-                    entry.accountDatas.add(collector);
-                    entry.accountDatas.add(fromAccoutData);
+                    entry.accountData.add(collector);
+                    entry.accountData.add(fromAccoutData);
 
                     if (entry.refundClearing.signum() > 0) {
                         var refund = AccountData
@@ -286,17 +285,17 @@ public class OverdraftTransferPipelineModuleV1 {
                                 .linearClearingCredit(entry.collectorAccount,
                                         entry.refundClearing, entry.ledgerAccountId);
 
-                        entry.accountDatas.add(refund);
+                        entry.accountData.add(refund);
                     }
 
-                    log.info("final account datas size, {}", entry.accountDatas.size());
+                    log.info("final account data size, {}", entry.accountData.size());
                     log.info("original amount: {}", entry.originalAmount);
                     log.info("modifyingAmount: {}", entry.modifyingAmount);
 
 
                     var registerData = new PreTransactionRegisterData(
                             TransactionType.OVERDRAFT_PAYMENT,
-                            entry.accountDatas, fxRateData
+                            entry.accountData, fxRateData
                     ).withTransactionOverdraftContext(toOverdraftContext(data));
 
                     return registerPipeline.register(registerData);
@@ -309,7 +308,7 @@ public class OverdraftTransferPipelineModuleV1 {
             final GetAccountsInfoForTransactionResponse accountsInfo,
             final OverdraftTransferData data
     ) {
-        List<AccountData> accountDatas = new ArrayList<>();
+        List<AccountData> accountData = new ArrayList<>();
         var ledgerAccountId = chain.getLedgerAccountId();
 
         var collectorAccount = accountsInfo
@@ -332,7 +331,7 @@ public class OverdraftTransferPipelineModuleV1 {
             log.info("new modifyingAmount, {}", modifyingAmount);
         }
 
-        return new Entry(accountDatas, ledgerAccountId, collectorAccount,
+        return new Entry(accountData, ledgerAccountId, collectorAccount,
                 fromAccount, originalAmount, modifyingAmount,
                 totalRequiredPay, refundClearing);
 

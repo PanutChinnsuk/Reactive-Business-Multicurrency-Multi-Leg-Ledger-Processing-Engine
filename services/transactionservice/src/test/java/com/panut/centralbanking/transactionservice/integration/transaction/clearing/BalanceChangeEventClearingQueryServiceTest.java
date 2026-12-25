@@ -120,12 +120,12 @@ public class BalanceChangeEventClearingQueryServiceTest implements IntegrationDe
         var eventStatus = BalanceChangeEventStatus.PENDING;
 
         LocalDateTime incremented = property.getNewBlacklistExpiry();
-        List<BalanceChangeData> datas = query.getBulk(eventStatus, 100,
+        List<BalanceChangeData> data = query.getBulk(eventStatus, 100,
                 incremented, requiredTypes).collectList().block();
 
-        Assertions.assertTrue(!datas.isEmpty());
+        Assertions.assertTrue(!data.isEmpty());
 
-        datas.forEach(event -> {
+        data.forEach(event -> {
             Assertions.assertNotNull(event.getEventId(), "event id");
             Assertions.assertNotNull(event.getAmount(), "amount");
             Assertions.assertNotNull(event.getBalanceImpact(), "balance impact");
@@ -147,16 +147,16 @@ public class BalanceChangeEventClearingQueryServiceTest implements IntegrationDe
         var eventStatus = BalanceChangeEventStatus.PENDING;
 
         LocalDateTime incremented = property.getNewBlacklistExpiry();
-        var datas = query.getBulk(eventStatus, 100,
+        var data = query.getBulk(eventStatus, 100,
                 incremented, BalanceChangeType.getBalanceTypes()).collectList().block();
 
         var withExcluded = query.getBulk(eventStatus, 100,
                 incremented, requiredTypes).collectList().block();
 
 
-        Assertions.assertTrue(!datas.isEmpty());
+        Assertions.assertTrue(!data.isEmpty());
         Assertions.assertTrue(!withExcluded.isEmpty());
-        Assertions.assertTrue(!datas.stream().anyMatch(
+        Assertions.assertTrue(!data.stream().anyMatch(
                 a ->
                         a.getBalanceChangeType().requiredTransactionOverdraftContent()
         ));
@@ -189,11 +189,11 @@ public class BalanceChangeEventClearingQueryServiceTest implements IntegrationDe
                         anyCollection()
                 );
 
-        List<BalanceChangeData> datas = query.getBulk(BalanceChangeEventStatus.PENDING,
+        List<BalanceChangeData> dataList = query.getBulk(BalanceChangeEventStatus.PENDING,
                 100,
                 LocalDateTime.now(), requiredTypes).collectList().block();
 
-        datas.forEach(data -> {
+        dataList.forEach(data -> {
             Assertions.assertNotNull(data.getOverdraftChangeContext());
             Assertions.assertEquals(data.getOverdraftChangeContext().getAccountOverdraftIds()
                     .size(), size);

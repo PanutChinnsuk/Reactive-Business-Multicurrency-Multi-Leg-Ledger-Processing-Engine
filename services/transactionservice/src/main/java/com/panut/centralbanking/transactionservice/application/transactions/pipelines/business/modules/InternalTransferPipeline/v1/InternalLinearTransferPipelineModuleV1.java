@@ -10,14 +10,16 @@ import com.panut.centralbanking.transactionservice.api.service.fxRate.request.Cu
 import com.panut.centralbanking.transactionservice.api.service.fxRate.request.FxRateMultiGetLatestRequest;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.response.FxRateGetResponse;
 import com.panut.centralbanking.transactionservice.application.calculations.conversions.FxRateCurrencyConversion;
+import com.panut.centralbanking.transactionservice.application.calculations.cuts.CutCalculator;
 import com.panut.centralbanking.transactionservice.application.calculations.profits.FxRateProfitCalculator;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.query.ExpectedLedgerTypes;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.query.LedgerAccountQuery;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.InternalLinearTransferPipelineData;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.policies.ledger.CustomTransferLedgerPolicy;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.policies.ledger.TransferLedgerPolicyEnum;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.cut.TransferCutPolicy;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.ledger.CustomTransferLedgerPolicy;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.ledger.enums.TransferLedgerPolicyEnum;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.chain.TransferMultiGetPipelineChain;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.policies.CustomPerAccountFxTransferDataPolicy;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.truthsource.CustomPerAccountFxTransferDataPolicy;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.CustomAccountTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.repository.BusinessPipelineRepository;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
@@ -99,9 +101,9 @@ public class InternalLinearTransferPipelineModuleV1 {
 
 
     public Mono<TransactionCreationPipelineResult>
-    defaultLinearCustomTransfer(final GetAccountsInfoForTransactionResponse getAccountsInfoForTransactionResponse,
+    defaultLinearCustomTransfer(final GetAccountsInfoForTransactionResponse accountsInfo,
                                 final InternalLinearTransferPipelineData pipelineData) {
-        return Mono.just(getAccountsInfoForTransactionResponse)
+        return Mono.just(accountsInfo)
                 .doOnNext(a ->
                         log.info("defaultLinearCustomTransfer started with accounts info for transaction " +
                                 "response"))
@@ -128,9 +130,9 @@ public class InternalLinearTransferPipelineModuleV1 {
 
                                 pipelineData.getCurrencyPairs().forEach(pair -> {
 
-                                    var baseCurrency= getAccountsInfoForTransactionResponse
+                                    var baseCurrency= accountsInfo
                                             .getAccount(pair.getBaseAccountId()).getAccountCurrency();
-                                    var quoteQuote = getAccountsInfoForTransactionResponse
+                                    var quoteQuote = accountsInfo
                                             .getAccount(pair.getQuoteAccountId()).getAccountCurrency();
 
                                     currencyPairData.add(new CurrencyPairData(baseCurrency, quoteQuote));
@@ -157,38 +159,41 @@ public class InternalLinearTransferPipelineModuleV1 {
                 .flatMap(chain ->
                         chain.customAccountTransferDataMap(
                         pipelineData
-                                .getCustomDatas()
+                                .getCustomData()
                 ))
                 .map(chain -> {
                     var response = chain.getGetAccountsInfoForTransactionResponse();
-                    var perAccountDatas =
+                    var perAccountData =
                             chain.getCustomAccountTransferDataMap();
 
+                    var transferPolicies = pipelineData.getLedgerPolicies();
+                    var cutPolicies = pipelineData.getCutPolicies();
 
-
-                    Map<String, AccountData> accountDatas = new HashMap<>();
+                    Map<String, AccountData> modifiableAccountData = new HashMap<>();
                     List<PerAccountResult> perAccountResults = new ArrayList<>();
 
-                    perAccountDatas.forEach((uniqueKey, data) -> {
+                    if (pipelineData.requiredBeforeProcessingCutPolicies()) {
+                        log.info("Applying account data and before processing cut policies");
+                    }
+
+                    perAccountData.forEach((uniqueKey, data) -> {
                         var account = response.getAccount(data.getAccountId());
                         var perAccountResult = handlePerAccount(data, account,
                                 chain);
                         var accountData = perAccountResult.getAccountData();
                         accountData.passContexts(data);
 
-
-
                         String key = getAccountDataIdentifierKey(accountData,
                                 data.uniqueIdentityKey());
 
 
-                        if (accountDatas.containsKey(key)) {
-                            log.info("put accountDatas key unique");
-                            accountDatas.put(accountData.getObjectIdentity(),
+                        if (modifiableAccountData.containsKey(key)) {
+                            log.info("put accountData key unique");
+                            modifiableAccountData.put(accountData.getObjectIdentity(),
                                     accountData);
                         }else {
-                            log.info("put accountDatas key {}", key);
-                            accountDatas.put(key, accountData);
+                            log.info("put accountData key {}", key);
+                            modifiableAccountData.put(key, accountData);
                         }
 
 
@@ -199,16 +204,23 @@ public class InternalLinearTransferPipelineModuleV1 {
                     });
 
 
+                    if (pipelineData.requiredAfterProcessingCutPolicies()) {
+                        log.info("Applying account data and after processing cut policies");
+                        applyPostProcessingCutPolicies(cutPolicies,
+                                accountsInfo,
+                                modifiableAccountData);
+                    }
 
-                    var transferPolicies = pipelineData.getLedgerPolicies();
+
                     if (transferPolicies != null) {
-                        log.info("Applying account datas and ledger policies");
-                        applyingLedgerPolicies(transferPolicies,
-                                accountDatas,
+                        log.info("Applying account data and ledger policies");
+                        applyLedgerPolicies(transferPolicies,
+                                modifiableAccountData,
                                 perAccountResults,
                                 chain);
 
                     }
+
 
 
 
@@ -221,28 +233,69 @@ public class InternalLinearTransferPipelineModuleV1 {
 
 
                     return new PreTransactionRegisterData(FIXED_TRANSACTION_TYPE,
-                            accountDatas.values()
+                            modifiableAccountData.values()
                                     .stream()
                                     .toList(),
                             fxRateData)
-                            .withTransactionMultiFxContext(chain, accountDatas);
+                            .withTransactionMultiFxContext(chain, modifiableAccountData);
                 })
                 .doOnNext(a -> log.info("pre register pipeline"))
                 .flatMap(transactionRegisterPipeline::register);
     }
 
-    private void applyingLedgerPolicies(final List<CustomTransferLedgerPolicy> transferPolicies,
-                                        Map<String, AccountData> modifiableAccountDatas,
-                                        final List<PerAccountResult> perAccountResults,
-                                        final TransferMultiGetPipelineChain chain) {
+    private void applyPostProcessingCutPolicies(final List<TransferCutPolicy> cutPolicies,
+                                                final GetAccountsInfoForTransactionResponse accountsInfo,
+                                                Map<String, AccountData> modifiableAccountData) {
+        cutPolicies.forEach(policy -> {
+            log.info("applying post prcoessing cut policies, order {}",
+                    policy.getOrder());
+
+            var targetIdentifier = policy.getTargetAccountIdentifier();
+            var toIdentifier = policy.getToAccountIdentifier();
+
+            var targetData = modifiableAccountData.get(targetIdentifier);
+            var toData = modifiableAccountData.get(toIdentifier);
+
+            var percent = policy.getPercent();
+            var toCurrency = accountsInfo.getAccount(toData.getAccountId())
+                    .getAccountCurrency();
+
+            BigDecimal fromAmount = targetData.getConvertedAmount();
+            BigDecimal cut = CutCalculator.cut(fromAmount, percent, toCurrency);
+
+
+            log.info("cut from, {}", fromAmount);
+            log.info("cut amount, {}", cut);
+
+            if (targetData.getObjectIdentity().equals(toData.getObjectIdentity()))
+                throw new SystemMisused("Does not allowed nested post processing cut" +
+                        " using the same line data, considering initial new line data " +
+                        "for nested post processing cut.");
+
+
+            targetData.decrementConvertedAmount(cut);
+            toData.incrementConvertedAmount(cut);
+
+
+            log.info("after decrement original, {}", targetData.getConvertedAmount());
+
+            modifiableAccountData.put(targetIdentifier, targetData);
+            modifiableAccountData.put(toIdentifier, toData);
+        });
+    }
+
+    private void applyLedgerPolicies(final List<CustomTransferLedgerPolicy> transferPolicies,
+                                     Map<String, AccountData> modifiableAccountData,
+                                     final List<PerAccountResult> perAccountResults,
+                                     final TransferMultiGetPipelineChain chain) {
         transferPolicies.forEach(policy -> {
             var policyEnum = policy.getPolicyEnum();
             log.info("policy, {}, order, {}", policy, policy.getOrder());
 
             if (policyEnum.CONTINUE_TRANSACTION()) {
                 log.info("is CONTINUE_TRANSACTION");
-                var fromAccountKey = policy.getFromAccountKey();
-                var targetAccountKey = policy.getTargetAccountKey();
+                var fromAccountKey = policy.getFromAccountIdentifier();
+                var targetAccountKey = policy.getTargetAccountIdentifier();
 
                 if (fromAccountKey == null && targetAccountKey == null)
                     throw new SystemMisused("Ledger policy has CONTINUE_TRANSACTION, " +
@@ -251,15 +304,15 @@ public class InternalLinearTransferPipelineModuleV1 {
 
 
 
-                var fromData = modifiableAccountDatas.get(fromAccountKey);
-                var targetData = modifiableAccountDatas.get(targetAccountKey);
+                var fromData = modifiableAccountData.get(fromAccountKey);
+                var targetData = modifiableAccountData.get(targetAccountKey);
 
                 if (fromData == null)
                     throw new SystemMisused("Attempt to get from account with key: " + fromAccountKey +
-                            " but keys are " + modifiableAccountDatas.keySet());
+                            " but keys are " + modifiableAccountData.keySet());
                 if (targetData == null)
                     throw new SystemMisused("Attempt to get target account with key: " + targetAccountKey +
-                            " but keys are " + modifiableAccountDatas.keySet());
+                            " but keys are " + modifiableAccountData.keySet());
 
                 BigDecimal toPassOn = fromData.getConvertedAmount();
 
@@ -280,13 +333,13 @@ public class InternalLinearTransferPipelineModuleV1 {
 
                 log.info("POLICY APPLIED, MERGED RESULT: {}", targetData.getConvertedAmount());
 
-                modifiableAccountDatas.put(targetAccountKey, targetData);
+                modifiableAccountData.put(targetAccountKey, targetData);
             }
 
             if (policyEnum.FILL_CLEARING_CREDIT_OR_DEBIT()) {
                 log.info("is FILL_CLEARING_CREDIT_OR_DEBIT");
                 AccountData modifying = getModifyingClearingAccountData(policy,
-                        modifiableAccountDatas, policyEnum);
+                        modifiableAccountData, policyEnum);
                 log.info("convertedAmount before: {}",
                         modifying.getConvertedAmount());
 
@@ -298,7 +351,7 @@ public class InternalLinearTransferPipelineModuleV1 {
                 log.info("convertedAmount after: {}",
                         modifying.getConvertedAmount());
 
-                modifiableAccountDatas.put(
+                modifiableAccountData.put(
                         getAccountDataIdentifierKey(modifying,
                                 null),
                         modifying
@@ -328,9 +381,9 @@ public class InternalLinearTransferPipelineModuleV1 {
     }
 
     private AccountData getModifyingClearingAccountData(final CustomTransferLedgerPolicy policy,
-                                                final Map<String, AccountData> accountDatas,
+                                                final Map<String, AccountData> accountData,
                                                 final TransferLedgerPolicyEnum policyEnum) {
-        String preferedAccountId = policy.getStoredAccountId();
+        String preferedAccountId = policy.getStoredAccountIdentifier();
         log.info("preferedAccountId, {}", preferedAccountId);
 
         AccountData clearing = null;
@@ -353,11 +406,11 @@ public class InternalLinearTransferPipelineModuleV1 {
 
         String key = getAccountDataIdentifierKey(preferedAccountId,
                 direction, null);
-        clearing = accountDatas.get(key);
+        clearing = accountData.get(key);
 
         if (clearing == null)
             throw new IllegalStateException("Account data to modifying key of " + key +
-                    " not found. keys: " + accountDatas
+                    " not found. keys: " + accountData
                     .keySet().toString());
 
         return clearing;

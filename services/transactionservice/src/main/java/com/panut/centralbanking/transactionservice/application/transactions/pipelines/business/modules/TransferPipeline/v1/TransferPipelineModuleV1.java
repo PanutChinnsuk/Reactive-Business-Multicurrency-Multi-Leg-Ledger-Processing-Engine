@@ -37,7 +37,7 @@ public class TransferPipelineModuleV1 {
         };
     }
 
-    private List<AccountData> normalTransfer(PreListAccountDatasInfo info) {
+    private List<AccountData> normalTransfer(PreListAccountDataInfo info) {
         return List.of(
                 AccountData.V1.linearDebit(info.fromAccountInfo(), info.basedAmount(),
                         info.fromAccountLedgerId()),
@@ -45,7 +45,7 @@ public class TransferPipelineModuleV1 {
                         info.toAccountLedgerId()));
     }
 
-    private List<AccountData> assetExpenseTransfer(PreListAccountDatasInfo info) {
+    private List<AccountData> assetExpenseTransfer(PreListAccountDataInfo info) {
         return List.of(
                 AccountData.V1.linearCredit(info.fromAccountInfo(), info.basedAmount(),
                         info.fromAccountLedgerId()),
@@ -63,7 +63,7 @@ public class TransferPipelineModuleV1 {
                 .doOnNext(a -> log.info(
                         "getLedgerAccountMapByCodes"))
                 .map(ledgerAccounts -> {
-                    PreListAccountDatasInfo info = new PreListAccountDatasInfo(
+                    PreListAccountDataInfo info = new PreListAccountDataInfo(
                             response.getAccount(data.getFromAccountId()),
                             response.getAccount(data.getToAccountId()),
                             data.getAmount(),

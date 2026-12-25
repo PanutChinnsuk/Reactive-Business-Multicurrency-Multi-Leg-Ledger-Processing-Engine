@@ -51,20 +51,20 @@ public class TransactionCreationPipelinesTest implements IntegrationDevTest {
                 null, null);
     }
 
-    public List<AccountData> validAccountDatas() {
+    public List<AccountData> validAccountData() {
         return List.of(
                 accountData1(),
                 accountData2()
         );
     }
 
-    public List<AccountData> unsatisfiedAccountDatas() {
+    public List<AccountData> unsatisfiedAccountData() {
         return List.of(
                 accountData1()
         );
     }
 
-    public List<AccountData> unbalancedAccountDatas() {
+    public List<AccountData> unbalancedAccountData() {
         return List.of(
                 accountData1(),
                 accountData1(),
@@ -73,16 +73,16 @@ public class TransactionCreationPipelinesTest implements IntegrationDevTest {
     }
 
 
-    public PreTransactionRegisterData preTransactionRegisterData(List<AccountData> accountDatas) {
+    public PreTransactionRegisterData preTransactionRegisterData(List<AccountData> accountData) {
         return new PreTransactionRegisterData(TransactionType.TRANSFER,
-                accountDatas,
+                accountData,
                 FxRateData.empty());
     }
 
     @Test
     public void shouldCreateByDefault() {
         TransactionCreationPipelineResult result =
-                transactionRegisterPipeline.register(preTransactionRegisterData(validAccountDatas()))
+                transactionRegisterPipeline.register(preTransactionRegisterData(validAccountData()))
                         .block();
 
         Assertions.assertEquals(TransactionStatus.PENDING,
@@ -95,7 +95,7 @@ public class TransactionCreationPipelinesTest implements IntegrationDevTest {
     public void shouldThrowForUnsatisfiedLines() {
         Assertions.assertThrows(SystemMisused.class,
                 () -> transactionRegisterPipeline.register(
-                        preTransactionRegisterData(unsatisfiedAccountDatas())
+                        preTransactionRegisterData(unsatisfiedAccountData())
                 ).block());
     }
 
@@ -103,7 +103,7 @@ public class TransactionCreationPipelinesTest implements IntegrationDevTest {
     public void shouldThrowForUnbalancedLines() {
         Assertions.assertThrows(SystemMisused.class,
                 () -> transactionRegisterPipeline.register(
-                        preTransactionRegisterData(unbalancedAccountDatas())
+                        preTransactionRegisterData(unbalancedAccountData())
                 ).block());
     }
 

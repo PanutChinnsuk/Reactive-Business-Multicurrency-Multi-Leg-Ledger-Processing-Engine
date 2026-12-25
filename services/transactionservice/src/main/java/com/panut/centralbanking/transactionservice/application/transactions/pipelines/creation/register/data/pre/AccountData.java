@@ -1,8 +1,9 @@
 package com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.register.data.pre;
 
+import com.panut.centralbanking.appcore.exceptions.SystemMisused;
 import com.panut.centralbanking.transactionservice.api.service.account.response.queryresult.AccountInfoForTransactionQueryResult;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.CustomAccountTransferData;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.CustomAccountTransferDataFxContext;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.context.CustomAccountTransferDataFxContext;
 import com.panut.centralbanking.transactionservice.core.TransactionLineDirection;
 import com.panut.centralbanking.transactionservice.infrastructure.model.TransactionLine;
 import jakarta.annotation.Nullable;
@@ -67,6 +68,16 @@ public class AccountData {
 
     public AccountData incrementConvertedAmount(final BigDecimal amount) {
         this.convertedAmount = this.convertedAmount.add(amount);
+
+        return this;
+    }
+
+    public AccountData decrementConvertedAmount(final BigDecimal amount) {
+        this.convertedAmount = this.convertedAmount.subtract(amount);
+
+        if (this.convertedAmount.signum() < 0)
+            throw new SystemMisused("Converted amount in account data of " + accountId +
+                    " is below zero.");
 
         return this;
     }

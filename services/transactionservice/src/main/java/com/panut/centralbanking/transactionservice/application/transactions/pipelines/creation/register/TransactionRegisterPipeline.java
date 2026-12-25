@@ -41,7 +41,7 @@ public class TransactionRegisterPipeline {
 
     public Mono<TransactionCreationPipelineResult> register(final PreTransactionRegisterData registerData) {
         return Mono.defer(() -> {
-                    List<TransactionLineCreateData> lineDatas = registerData.getAccountDatas()
+                    List<TransactionLineCreateData> lineData = registerData.getAccountData()
                             .stream()
                             .map(accountData -> new TransactionLineCreateData(
                                     accountData.getObjectIdentity(),
@@ -51,13 +51,13 @@ public class TransactionRegisterPipeline {
                                     accountData.getConvertedAmount(),
                                     accountData.getLedgerAccountId())
                             ).toList();
-                    return new RegisterPipelineChain().lineDatas(lineDatas);
+                    return new RegisterPipelineChain().lineData(lineData);
                 })
-                .doOnNext(a -> log.info("Start register mono chain, mapped account datas into transaction " +
-                        "line create datas."))
+                .doOnNext(a -> log.info("Start register mono chain, mapped account data into transaction " +
+                        "line create data."))
                 .map(chain -> new PostTransactionRegisterData(
                         registerData.getTransactionType(),
-                        chain.getLineDatas(),
+                        chain.getLineData(),
                         registerData.getFxRateData().getFxRateId(),
                         registerData.getFxRateData().getFxDirection(),
                         registerData.getUsingAccountIds(),

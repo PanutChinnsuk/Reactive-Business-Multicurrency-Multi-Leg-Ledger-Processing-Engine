@@ -99,7 +99,7 @@ public class FxToFxTransferPipelineModuleV1 {
                     log.info("totalDebitClearing, {}", totalDebitClearing);
                     log.info("collectingFromBaseForeignAmount, {}", collectingFromBaseForeignAmount);
 
-                    List<AccountData> accountDatas = List.of(
+                    List<AccountData> accountData = List.of(
                             principal,
                             target,
                             collector,
@@ -166,7 +166,7 @@ public class FxToFxTransferPipelineModuleV1 {
                     log.info("multiFxDirectionContent size, {}", multiFxDirectionContents.size());
 
                     return new PreTransactionRegisterData(FIXED_TRANSACTION_TYPE,
-                            accountDatas, FxRateData.empty(FxDirection.MULTI))
+                            accountData, FxRateData.empty(FxDirection.MULTI))
                             .withTransactionMultiFxContext(
                                     new TransactionMultiFxContext(multiFxContents,
                                             multiFxDirectionContents))

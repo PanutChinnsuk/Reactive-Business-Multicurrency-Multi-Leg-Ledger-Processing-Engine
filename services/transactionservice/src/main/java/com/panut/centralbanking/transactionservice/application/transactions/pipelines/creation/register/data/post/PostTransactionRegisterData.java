@@ -16,7 +16,7 @@ import java.util.Set;
 @Data
 public class PostTransactionRegisterData {
     private final TransactionType transactionType;
-    private final List<TransactionLineCreateData> lineDatas;
+    private final List<TransactionLineCreateData> lineData;
     private final String fxRateId;
     private final FxDirection fxDirection;
     private final Set<String> usingAccountIds;

@@ -34,10 +34,11 @@ public class InternalLinearTransactionServiceImpl implements InternalLinearTrans
            final OperationSecurityRequest securityRequest) {
         return transactionServiceWrapper.answer(
                 internalTransferPipeline::customLinearTransfer,
-                new InternalLinearTransferPipelineData(r.getCustomDatas(),
+                new InternalLinearTransferPipelineData(r.getCustomData(),
                         r.getTransferPolicies(),
                         r.getLedgerPolicies(),
-                        r.getCurrencyPairs()),
+                        r.getCurrencyPairs(),
+                        r.getCutPolicies()),
                 securityRequest,
                 TransactionCreationPipelineResult.class
         );

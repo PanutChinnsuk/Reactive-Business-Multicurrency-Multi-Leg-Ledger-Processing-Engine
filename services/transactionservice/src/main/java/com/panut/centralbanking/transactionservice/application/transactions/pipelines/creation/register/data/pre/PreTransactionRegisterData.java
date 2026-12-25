@@ -7,10 +7,8 @@ import com.panut.centralbanking.transactionservice.application.transactions.pipe
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.register.data.TransactionOverdraftContext;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.register.data.TransactionReversalContext;
 import com.panut.centralbanking.transactionservice.core.TransactionType;
-import com.panut.centralbanking.transactionservice.infrastructure.model.datacontent.TransactionMultiCurrencyContent;
 import com.panut.centralbanking.transactionservice.infrastructure.model.datacontent.TransactionMultiFxContent;
 import com.panut.centralbanking.transactionservice.infrastructure.model.datacontent.TransactionMultiFxDirectionContent;
-import com.panut.centralbanking.transactionservice.infrastructure.model.datacontent.TransactionOverdraftContent;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -25,7 +23,7 @@ import java.util.stream.Collectors;
 @Getter
 public class PreTransactionRegisterData {
     private final TransactionType transactionType;
-    private final Collection<AccountData> accountDatas;
+    private final Collection<AccountData> accountData;
     private final Set<String> usingAccountIds;
     private final FxRateData fxRateData;
     private TransactionReversalContext transactionReversalContext;
@@ -38,18 +36,18 @@ public class PreTransactionRegisterData {
 
 
     public PreTransactionRegisterData(TransactionType transactionType,
-                                      Collection<AccountData> accountDatas,
+                                      Collection<AccountData> accountData,
                                       FxRateData fxRateData) {
         this.transactionType = transactionType;
-        this.accountDatas = accountDatas;
-        this.usingAccountIds = accountDatas.stream()
+        this.accountData = accountData;
+        this.usingAccountIds = accountData.stream()
                 .map(AccountData::getAccountId).collect(Collectors.toSet());
 
         this.fxRateData = fxRateData;
     }
 
-    public Collection<AccountData> getAccountDatas() {
-        return accountDatas;
+    public Collection<AccountData> getAccountData() {
+        return accountData;
     }
 
     public FxRateData getFxRateData() {
@@ -82,7 +80,7 @@ public class PreTransactionRegisterData {
 
     public PreTransactionRegisterData withTransactionMultiFxContext(
             final TransferMultiGetPipelineChain chain,
-            final Map<String, AccountData> finalizedAccountDatas
+            final Map<String, AccountData> finalizedAccountData
             ) {
         var fxRateMultiGetResponse = chain.getFxRateMultiGetResponse();
 
@@ -105,7 +103,7 @@ public class PreTransactionRegisterData {
                         ).toList();
 
         List<TransactionMultiFxDirectionContent> directionContents =
-                finalizedAccountDatas
+                finalizedAccountData
                         .values()
                         .stream()
                         .filter(data -> data.hasPassedTransferDataFxContext())

@@ -1,8 +1,7 @@
-package com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data;
+package com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.context;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.panut.centralbanking.appcurrencycore.CurrencyCode;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.policies.CustomPerAccountFxTransferDataPolicy;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.truthsource.CustomPerAccountFxTransferDataPolicy;
 import com.panut.centralbanking.transactionservice.core.FxDirection;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;

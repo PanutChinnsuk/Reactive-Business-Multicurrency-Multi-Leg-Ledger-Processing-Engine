@@ -162,7 +162,7 @@ public class TransactionReversePipeline {
                 .doOnNext(a -> log.info("reversing lines"))
                 .flatMap(reversingChain -> {
                     var contentResult = reversingChain.getContentResult();
-                    List<AccountData> reversingAccountDatas = new ArrayList<>();
+                    List<AccountData> reversingAccountData = new ArrayList<>();
 
                     reversingChain.getTransactionLines().forEach(line -> {
                         var direction = line.getDirection();
@@ -180,7 +180,7 @@ public class TransactionReversePipeline {
                                 oldTransactionLineId,
                                 reversedData.getObjectIdentity());
 
-                        reversingAccountDatas.add(reversedData);
+                        reversingAccountData.add(reversedData);
                     });
 
                     if (contentResult.mustApplyChangeToMultiCurrencyContents())
@@ -190,7 +190,7 @@ public class TransactionReversePipeline {
 
                     return registerPipeline.register(new PreTransactionRegisterData(chain
                             .getTransaction().getTransactionType(),
-                            reversingAccountDatas,
+                            reversingAccountData,
                             reversingChain.getFxRateData())
                             .applyWithContentResult(contentResult, reversalContext)
 

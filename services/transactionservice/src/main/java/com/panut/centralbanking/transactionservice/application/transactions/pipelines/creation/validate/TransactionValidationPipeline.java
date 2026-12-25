@@ -26,12 +26,12 @@ public class TransactionValidationPipeline {
         this.transactionCreationPipeline = transactionCreationPipeline;
     }
 
-    public Mono<Void> validateTransactionLedger(final List<TransactionLineCreateData> lineDatas) {
+    public Mono<Void> validateTransactionLedger(final List<TransactionLineCreateData> lineData) {
         return Mono.defer(() -> {
             AtomicReference<BigDecimal> totalCredit = new AtomicReference<>(BigDecimal.ZERO);
             AtomicReference<BigDecimal> totalDebit = new AtomicReference<>(BigDecimal.ZERO);
 
-            lineDatas.stream().forEach(data -> {
+            lineData.stream().forEach(data -> {
                 TransactionLineDirection direction = data.getDirection();
                 BigDecimal convertedAmount = data.getConvertedAmount();
 
@@ -53,7 +53,7 @@ public class TransactionValidationPipeline {
 
     public Mono<Void> validateTransactionEntries(final PostTransactionRegisterData post) {
         return Mono.defer(() -> {
-            if (post.getLineDatas().size() <= 1)
+            if (post.getLineData().size() <= 1)
                 return Mono.error(() -> new SystemMisused("A transaction's lines must have atleast" +
                         " 2 sides of entry."));
             if (post.getUsingAccountIds().size() == 1)
@@ -68,7 +68,7 @@ public class TransactionValidationPipeline {
 
     public Mono<TransactionCreationPipelineResult> validate(final PostTransactionRegisterData data) {
         return validateTransactionEntries(data)
-                .then(validateTransactionLedger(data.getLineDatas()))
+                .then(validateTransactionLedger(data.getLineData()))
                 .doOnNext(a -> log.info("Validated transaction lines create data."))
                 .then(transactionCreationPipeline.create(data));
     }

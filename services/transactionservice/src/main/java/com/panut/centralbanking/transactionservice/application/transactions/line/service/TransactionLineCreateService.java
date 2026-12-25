@@ -23,8 +23,8 @@ public class TransactionLineCreateService {
 
 
     public Mono<List<TransactionLine>> createLinesV1(final Transaction transaction,
-                                                     final List<TransactionLineCreateData> datas) {
-        return manager.saveAll(datas.stream().map(data ->
+                                                     final List<TransactionLineCreateData> dataList) {
+        return manager.saveAll(dataList.stream().map(data ->
                 TransactionLine.builder()
                         .identity(data.getIdentity())
                         .accountId(data.getAccountId())
@@ -37,7 +37,7 @@ public class TransactionLineCreateService {
     }
 
     public Mono<List<TransactionLine>> createLinesV2(final Transaction transaction,
-                                    final List<TransactionLineCreateData> datas) {
-        return connectionFactory.multiRowInsert(transaction, datas);
+                                    final List<TransactionLineCreateData> data) {
+        return connectionFactory.multiRowInsert(transaction, data);
     }
 }

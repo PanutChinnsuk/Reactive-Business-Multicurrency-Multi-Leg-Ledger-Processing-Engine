@@ -61,7 +61,7 @@ public class TransactionCreationPipeline {
                 .doOnNext(a -> log.info("Created transaction profile."))
                 .flatMap(chain -> transactionLineCreateService
                         .createLinesV2(chain.getTransaction(),
-                                data.getLineDatas())
+                                data.getLineData())
                         .flatMap(lines -> chain.transactionLines(lines))
                         .doOnNext(a -> log.info("Transaction lines to chain."))
                 )

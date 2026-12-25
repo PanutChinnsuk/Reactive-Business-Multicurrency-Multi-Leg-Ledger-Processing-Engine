@@ -2,7 +2,7 @@ package com.panut.centralbanking.transactionservice.application.transactions.pip
 
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.query.LedgerAccountQuery;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.InternalLinearTransferPipelineData;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.InternalTransferPipelinePolicies;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.policyhandler.InternalTransferPipelineEntryLayerPolicyHandler;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.InternalLinearTransferPipelineModuleV1;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.repository.BusinessPipelineRepository;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
@@ -42,10 +42,10 @@ public class InternalTransferPipeline {
                 .doOnNext(a -> log.info("Validated default requirement " +
                         "for accounts info response"))
                 .map(response -> {
-                    InternalTransferPipelinePolicies
+                    InternalTransferPipelineEntryLayerPolicyHandler
                             .applyTransferPolicyValidation(response, data.getTransferPolicies());
-                    InternalTransferPipelinePolicies
-                            .applyPerAccountPolicyValidation(response, data.getCustomDatas());
+                    InternalTransferPipelineEntryLayerPolicyHandler
+                            .applyPerAccountPolicyValidation(response, data.getCustomData());
                     return response;
                 })
                 .doOnNext(a -> log.info("Apply validation according " +

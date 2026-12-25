@@ -76,7 +76,7 @@ public class TransactionCopyPipeline {
 
 
 
-                    List<AccountData> copiedAccountDatasMap = tuple.getT1()
+                    List<AccountData> copiedAccountDataMap = tuple.getT1()
                             .stream()
                             .map(line -> {
                                 var oldTransactionLineId = line.getId();
@@ -116,7 +116,7 @@ public class TransactionCopyPipeline {
 
                     var registerData = new PreTransactionRegisterData(
                             transaction.getTransactionType(),
-                            copiedAccountDatasMap,
+                            copiedAccountDataMap,
                             fxRateData)
                             .applyWithContentResult(contentResult, reversalContext);
 

@@ -251,7 +251,8 @@ public class GetAccountsInfoForTransactionResponse {
                             .getMethodName());
 
             throw new BusinessException("Account info required for transaction not found from " +
-                    "accountsInfoQueryResultList.");
+                    "accountsInfoQueryResultList, from key " + key + ", keys: " +
+                    accountsInfoQueryResultList.keySet());
 
         }
 
