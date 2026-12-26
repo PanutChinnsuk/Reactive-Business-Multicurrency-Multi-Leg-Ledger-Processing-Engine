@@ -2,6 +2,7 @@ package com.panut.centralbanking.accountservice.application.accounts.accountprof
 
 import com.panut.centralbanking.accountservice.api.request.GetAccountIdWithOwnershipRequest;
 import com.panut.centralbanking.accountservice.api.request.serviceonly.GetAccountIdFromNumbersRequest;
+import com.panut.centralbanking.accountservice.api.response.serviceonly.AccountPaymentResponse;
 import com.panut.centralbanking.accountservice.application.accounts.accountprofile.service.AccountProfileQueryService;
 import com.panut.centralbanking.accountservice.infrastructure.repository.AccountProfileRepository;
 import com.panut.centralbanking.appcore.exceptions.NotFound;
@@ -22,7 +23,7 @@ public class AccountProfileQueryServiceImpl implements AccountProfileQueryServic
 
 
     @Override
-    public Mono<Map<String,String>> getAccountIdsFromNumber(
+    public Mono<AccountPaymentResponse> getAccountIdsFromNumber(
             final GetAccountIdFromNumbersRequest r,
             final GetAccountIdWithOwnershipRequest rOwnership) {
         return accountProfileRepository.getIdsFromAccountNumbers(r.getAccountNumbers())
@@ -41,11 +42,13 @@ public class AccountProfileQueryServiceImpl implements AccountProfileQueryServic
                 .flatMap(map -> accountProfileRepository
                         .getPrincipalId(rOwnership.getPrincipalCustomerId(),
                                 rOwnership.getAccountNumber())
-                        .map(principalId -> {
+                        .map(ownershipQueryResult -> {
 
-                            map.put(rOwnership.getAccountNumber(), principalId);
+                            map.put(rOwnership.getAccountNumber(),
+                                    ownershipQueryResult.getId());
 
-                            return map;
+                            return new AccountPaymentResponse(map,
+                                    ownershipQueryResult.getBalance());
                         })
                 )
                 .switchIfEmpty(Mono.error(

@@ -1,5 +1,7 @@
 package com.panut.centralbanking.paymentservice.integration;
 
+import com.panut.centralbanking.appcore.exceptions.BusinessException;
+import com.panut.centralbanking.appcore.exceptions.SystemMisused;
 import com.panut.centralbanking.appcore.integrationtest.SeededDatabase;
 import com.panut.centralbanking.appsecuritycore.usersecurity.context.UserPrincipal;
 import com.panut.centralbanking.paymentservice.IntegrationDevTest;
@@ -7,6 +9,7 @@ import com.panut.centralbanking.paymentservice.api.request.PaymentRequest;
 import com.panut.centralbanking.paymentservice.api.service.accountservice.AccountServiceController;
 import com.panut.centralbanking.paymentservice.api.service.accountservice.request.GetAccountIdFromNumbersRequest;
 import com.panut.centralbanking.paymentservice.api.service.accountservice.request.GetAccountIdWithOwnershipRequest;
+import com.panut.centralbanking.paymentservice.api.service.accountservice.response.AccountPaymentResponse;
 import com.panut.centralbanking.paymentservice.application.payment.implement.PaymentServiceImpl;
 import com.panut.centralbanking.paymentservice.application.payment.service.PaymentService;
 import com.panut.centralbanking.paymentservice.cleanup.RepositoryCleanup;
@@ -51,10 +54,32 @@ public class PaymentServiceTest implements IntegrationDevTest {
     private String userId = SeededDatabase.ID_USER_1;
     private String customerId = SeededDatabase.ID_CUSTOMER_1;
     private int digits = SeededDatabase.DATABASE_DECIMAL_DIGITS;
+    private BigDecimal amount = BigDecimal.TEN;
 
     private PaymentRequest paymentRequest() {
         return new PaymentRequest("1", "2",
-                BigDecimal.TEN);
+                amount);
+    }
+
+    private void returnUser() {
+        doReturn(Mono.just(new UserPrincipal(Collections.emptyList(),
+                "username")
+                .withUserId(userId)
+                .withCustomerId(customerId)))
+                .when(paymentService).getUser();
+    }
+
+    private void returnPaymentResponse(
+            BigDecimal expectedAvailableBalance,
+            PaymentRequest request) {
+        doReturn(Mono.just(
+                new AccountPaymentResponse(Map.of(
+                        request.getMyAccountNumber(), accountId1,
+                        request.getTargetAccountNumber(), accountId2
+                ), expectedAvailableBalance)))
+                .when(accountServiceController)
+                .getAccountIdsFromNumbers(any(GetAccountIdFromNumbersRequest.class),
+                        any(GetAccountIdWithOwnershipRequest.class));
     }
 
     @AfterAll
@@ -66,19 +91,8 @@ public class PaymentServiceTest implements IntegrationDevTest {
     public void shouldOutbox() {
         var request = paymentRequest();
 
-        doReturn(Mono.just(new UserPrincipal(Collections.emptyList(),
-                "username")
-                .withUserId(userId)
-                .withCustomerId(customerId)))
-                .when(paymentService).getUser();
-        doReturn(Mono.just(
-                Map.of(
-                        request.getMyAccountNumber(), accountId1,
-                        request.getTargetAccountNumber(), accountId2
-                )
-        )).when(accountServiceController)
-                        .getAccountIdsFromNumbers(any(GetAccountIdFromNumbersRequest.class),
-                                any(GetAccountIdWithOwnershipRequest.class));
+        returnUser();
+        returnPaymentResponse(amount, request);
 
 
 
@@ -107,8 +121,25 @@ public class PaymentServiceTest implements IntegrationDevTest {
                         }))
                 .expectNextCount(1)
                 .verifyComplete();
+    }
+
+    @Test
+    public void shouldFailedDueInsufficientBalance() {
+        var request = paymentRequest();
+
+        returnUser();
+        returnPaymentResponse(amount.add(amount), request);
+
+
+        StepVerifier.create(paymentService
+                        .payment(request, TopicType.SAME_CURRENCY_ASSET))
+                .expectError(BusinessException.class)
+                .verify();
+
 
 
 
     }
+
+
 }

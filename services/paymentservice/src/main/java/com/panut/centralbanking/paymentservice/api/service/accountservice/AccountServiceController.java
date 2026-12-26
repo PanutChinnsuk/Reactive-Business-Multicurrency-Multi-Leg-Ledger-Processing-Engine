@@ -5,6 +5,7 @@ import com.panut.centralbanking.appcore.exceptions.NotFound;
 import com.panut.centralbanking.appcore.servicemaps.map.AccountService;
 import com.panut.centralbanking.paymentservice.api.service.accountservice.request.GetAccountIdFromNumbersRequest;
 import com.panut.centralbanking.paymentservice.api.service.accountservice.request.GetAccountIdWithOwnershipRequest;
+import com.panut.centralbanking.paymentservice.api.service.accountservice.response.AccountPaymentResponse;
 import com.panut.centralbanking.paymentservice.api.service.accountservice.wrapper.GetAccountIdsFromNumbersRequestsWrapper;
 import io.github.resilience4j.reactor.retry.RetryOperator;
 import io.github.resilience4j.retry.Retry;
@@ -33,16 +34,16 @@ public class AccountServiceController {
             new ParameterizedTypeReference<Map<String, String>>() {};
 
 
-    public Mono<Map<String,String>> getAccountIdsFromNumbers(
+    public Mono<AccountPaymentResponse> getAccountIdsFromNumbers(
             final GetAccountIdFromNumbersRequest r,
             final GetAccountIdWithOwnershipRequest ownershipR) {
-        return Retrieves.doRequestGenericParameterizedTypeReference(
+        return Retrieves.doRequest(
                 accountServiceWebClient,
                 AccountService.GET_ACCOUNT_IDS_FROM_NUMBERS_FULL_PATH,
                 new GetAccountIdsFromNumbersRequestsWrapper(r, ownershipR),
                 NotFound.class,
                 "getAccountIdsFromNumbers",
-                mapReturnValue)
+                AccountPaymentResponse.class)
                 .transformDeferred(RetryOperator.of(retry));
 
     }

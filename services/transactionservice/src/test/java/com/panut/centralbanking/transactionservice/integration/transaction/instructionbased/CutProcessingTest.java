@@ -62,14 +62,7 @@ public class CutProcessingTest implements IntegrationDevTest {
     @Autowired
     private TransactionLineTestRepository transactionLineTestRepository;
 
-    @Autowired
-    private TransactionProfileTestRepository profileTestRepository;
 
-    @Autowired
-    private TransactionMultiFxContentTestRepository fxContentTestRepository;
-
-    @Autowired
-    private TransactionMultiFxDirectionContentTestRepository directionContentTestRepository;
 
     private String account1 = DataBuilder.account1;
     private String account2 = DataBuilder.account2;

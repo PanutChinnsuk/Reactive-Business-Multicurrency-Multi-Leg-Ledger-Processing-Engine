@@ -10,6 +10,7 @@ import com.panut.centralbanking.paymentservice.api.service.accountservice.reques
 import com.panut.centralbanking.paymentservice.api.service.accountservice.request.GetAccountIdWithOwnershipRequest;
 import com.panut.centralbanking.paymentservice.application.payment.service.PaymentEventService;
 import com.panut.centralbanking.paymentservice.application.payment.service.PaymentService;
+import com.panut.centralbanking.paymentservice.application.payment.validator.PaymentRequestValidator;
 import com.panut.centralbanking.paymentservice.core.TopicType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -57,7 +58,12 @@ public class PaymentServiceImpl implements PaymentService {
                     return accountServiceController.getAccountIdsFromNumbers(
                             getWithNumbersRequest, getWithOwnershipRequest);
                 })
-                .flatMap(map -> {
+                .flatMap(response -> {
+                    PaymentRequestValidator
+                            .validatePaymentRequestWithAccountPaymentResponse(
+                                    r, response);
+
+                    var map = response.getAccountNumbersMap();
                     log.info("account ids map size, {}", map.size());
 
                     var fromAccountId = map.get(r.getMyAccountNumber());
@@ -79,6 +85,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .doOnSuccess(a ->
                         log.info("Successfully created payment outbox."))
                 .doOnError(err ->
-                        log.info("Failed to create payment outbox."));
+                        log.info("Failed to create payment outbox, {}",
+                                err.getLocalizedMessage()));
     }
 }

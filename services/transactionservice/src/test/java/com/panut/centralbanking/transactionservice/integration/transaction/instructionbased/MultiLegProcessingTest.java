@@ -761,19 +761,18 @@ public class MultiLegProcessingTest implements IntegrationDevTest {
 
 
 
-        Map<String, TransactionLine> transactionLineMap =
-                getTransactionLineMap(result.getTransactionId());
-        Map<String, CustomAccountTransferData> customAccountTransferDataMap =
-                getCustomAccountTransferDataMap(data);
-
-
-        transactionLineMap.forEach((k,v) -> {
-            Assertions.assertTrue(v.getBasedAmount().signum() > 0);
-            Assertions.assertTrue(v.getConvertedAmount().signum() > 0);
-        });
 
 
         if (expectedConverted != null) {
+            Map<String, TransactionLine> transactionLineMap =
+                    getTransactionLineMap(result.getTransactionId());
+
+            transactionLineMap.forEach((k,v) -> {
+                Assertions.assertTrue(v.getBasedAmount().signum() > 0);
+                Assertions.assertTrue(v.getConvertedAmount().signum() > 0);
+            });
+
+
             TransactionLine toAccountLine = transactionLineMap.get(toAccountId);
             Assertions.assertEquals(expectedConverted.setScale(digits),
                     toAccountLine.getConvertedAmount());

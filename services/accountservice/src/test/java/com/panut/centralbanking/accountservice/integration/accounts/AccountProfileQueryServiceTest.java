@@ -8,12 +8,14 @@ import com.panut.centralbanking.accountservice.infrastructure.model.AccountProfi
 import com.panut.centralbanking.accountservice.infrastructure.repository.AccountRepository;
 import com.panut.centralbanking.accountservice.integration.cleanup.RepositoryCleanUp;
 import com.panut.centralbanking.accountservice.integration.isolation.AccountISO;
+import com.panut.centralbanking.appcore.integrationtest.SeededDatabase;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -40,10 +42,13 @@ public class AccountProfileQueryServiceTest implements IntegrationDevTest {
         cleanRepo.hardDelete(accountIds);
     }
 
+    private BigDecimal availableBalance = BigDecimal.TEN;
+
 
     private AccountProfile create() {
-        var acc = iso.account();
+        var acc = iso.accountWithBalance(availableBalance);
         var profile = iso.accountProfile(acc);
+
         accountIds.add(acc.getId());
 
         return profile;
@@ -65,13 +70,17 @@ public class AccountProfileQueryServiceTest implements IntegrationDevTest {
                 ownership.getAccountNumber(), ownershipAccount.getCustomerId()
         );
 
-        Map<String,String> result = accountProfileQueryService
+        var result = accountProfileQueryService
                 .getAccountIdsFromNumber(request, ownershipRequest).block();
 
-        Assertions.assertNotNull(result.get(profile1.getAccountNumber()), "p1");
-        Assertions.assertNotNull(result.get(profile2.getAccountNumber()), "p2");
-        Assertions.assertNotNull(result.get(ownership.getAccountNumber()), "owner");
+        var resultMap = result.getAccountNumbersMap();
 
+        Assertions.assertNotNull(resultMap.get(profile1.getAccountNumber()), "p1");
+        Assertions.assertNotNull(resultMap.get(profile2.getAccountNumber()), "p2");
+        Assertions.assertNotNull(resultMap.get(ownership.getAccountNumber()), "owner");
+
+        Assertions.assertEquals(result.getAvailableBalance(),
+                availableBalance.setScale(SeededDatabase.DATABASE_DECIMAL_DIGITS));
 
     }
 }
