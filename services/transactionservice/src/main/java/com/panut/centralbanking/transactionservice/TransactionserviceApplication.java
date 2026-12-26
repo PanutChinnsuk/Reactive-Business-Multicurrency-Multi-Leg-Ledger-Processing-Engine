@@ -9,6 +9,9 @@ import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoCon
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @SpringBootApplication(exclude = {
 		UserDetailsServiceAutoConfiguration.class,
 		ReactiveUserDetailsServiceAutoConfiguration.class
@@ -21,9 +24,11 @@ public class TransactionserviceApplication {
 
 
 
+
 	@Bean
 	public CommandLineRunner commandLineRunner() {
 		return args -> {
+
 			System.out.println("Transaction service started///////////////////////");
 		};
 	}

@@ -13,6 +13,7 @@ import com.panut.centralbanking.transactionservice.application.transactions.pipe
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.cut.TransferCutPolicy;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.cut.enums.TransferCutPolicyEnum;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.CustomAccountTransferData;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.register.data.pre.AccountData;
 import com.panut.centralbanking.transactionservice.core.TransactionLineDirection;
 import com.panut.centralbanking.transactionservice.integration.transaction.cleanrepo.RepositoryCleanUp;
 import com.panut.centralbanking.transactionservice.integration.transaction.utils.DataBuilder;
@@ -25,12 +26,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static com.panut.centralbanking.transactionservice.integration.transaction.utils.CustomAccountTransferDataBuilder.customAccountTransferData;
@@ -70,6 +73,9 @@ public class CutProcessingTest implements IntegrationDevTest {
 
     private List<String> transactionIds = new ArrayList<>();
 
+    private ParameterizedTypeReference<Map<String, AccountData>> accountDataMapType =
+            new ParameterizedTypeReference<Map<String, AccountData>>() {};
+
     private GetAccountsInfoForTransactionResponse accountsInfo() {
         return DataBuilder.validAccountsInfo(Set.of(internal1),
                 account1, account2, internal1);
@@ -81,16 +87,17 @@ public class CutProcessingTest implements IntegrationDevTest {
                 .getAccountsInfoForTransaction(any(GetAccountsInfoForTransactionRequest.class));
     }
 
-    private List<TransferCutPolicy> postProcessing(BigDecimal percent) {
+    private List<TransferCutPolicy> cutPolicies(BigDecimal percent,
+                                                TransferCutPolicyEnum transferCutPolicyEnum) {
         return List.of(
                 new TransferCutPolicy(account2, internal1,
                         percent,
-                        TransferCutPolicyEnum.AFTER_PROCESSING)
+                        transferCutPolicyEnum)
                         .order(0)
         );
     }
 
-    private InternalLinearTransferPipelineData data(List<TransferCutPolicy> cutPolicies) {
+    private InternalLinearTransferPipelineData nonNestedCut(List<TransferCutPolicy> cutPolicies) {
         List<CustomAccountTransferData> transferData = List.of(
                 customAccountTransferData(account1, amount, TransactionLineDirection.DEBIT,
                         account1),
@@ -105,17 +112,29 @@ public class CutProcessingTest implements IntegrationDevTest {
                 null, null, cutPolicies);
     }
 
+
+
     @AfterAll
     public void cleanUp() {
         cleanRepo.hardCleanUp(transactionIds);
     }
 
+
     @Test
     public void shouldCutPostProcessing() {
+        commonCut(cutPolicies(cutPercent, TransferCutPolicyEnum.AFTER_PROCESSING));
+    }
+
+    @Test
+    public void shouldCutPreProcessing() {
+        commonCut(cutPolicies(cutPercent, TransferCutPolicyEnum.BEFORE_PROCESSING));
+    }
+
+    private void commonCut(List<TransferCutPolicy> cutPolicies) {
         var accountsInfo = accountsInfo();
         returnAccountsInfo(accountsInfo);
 
-        var data = data(postProcessing(cutPercent));
+        var data = nonNestedCut(cutPolicies);
 
         var result = internalTransferPipeline.customLinearTransfer(data).block();
         transactionIds.add(result.getTransactionId());

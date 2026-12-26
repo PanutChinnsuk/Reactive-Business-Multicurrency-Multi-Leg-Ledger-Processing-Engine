@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.panut.centralbanking.appcore.exceptions.BusinessException;
 import com.panut.centralbanking.appcore.exceptions.SystemMisused;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.LedgerCode;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.abstracts.CuttableTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.entry.CustomPerAccountTransferDataPolicy;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.context.CustomAccountAccumulateContext;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.context.CustomAccountTransferDataFxContext;
@@ -20,11 +21,14 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.Set;
+import java.util.UUID;
 
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
-public class CustomAccountTransferData {
+public class CustomAccountTransferData implements CuttableTransferData {
+    private final String objectIdentity = UUID.randomUUID().toString();
+
     @NotBlank
     private String accountId;
 
@@ -68,6 +72,31 @@ public class CustomAccountTransferData {
         this.accumulateContext = accumulateContext;
     }
 
+    @Override
+    public BigDecimal getAmountToCut() {
+        return this.baseAmount;
+    }
+
+    @JsonIgnore
+    @Override
+    public CustomAccountTransferData acceptCut(final BigDecimal amount) {
+        this.baseAmount = this.baseAmount.add(amount);
+
+        return this;
+    }
+
+    @JsonIgnore
+    @Override
+    public CustomAccountTransferData cut(final BigDecimal amount) {
+        this.baseAmount = this.baseAmount.subtract(amount);
+
+        if (this.baseAmount.signum() < 0)
+            throw new SystemMisused("Pre processing CustomAccountTransferData base amount " +
+                    "is below zero.");
+
+        return this;
+    }
+
     @JsonIgnore
     public boolean convertFromAnotherForeign() {
         if (fxContext == null)
@@ -77,7 +106,7 @@ public class CustomAccountTransferData {
     }
 
     @JsonIgnore
-    public CustomAccountTransferData copyFrom(BigDecimal baseAmount) {
+    public CustomAccountTransferData copy(BigDecimal baseAmount) {
         return new CustomAccountTransferData(accountId, baseAmount,
                 null, ledgerCode,
                 direction, fxContext, profitContext, accumulateContext);
@@ -135,6 +164,11 @@ public class CustomAccountTransferData {
         this.accumulateContext = accumulateContext;
 
         return this;
+    }
+
+    @JsonIgnore
+    public boolean canCutPreProcessing() {
+        return this.customConvertedAmount == null;
     }
 
     @JsonIgnore

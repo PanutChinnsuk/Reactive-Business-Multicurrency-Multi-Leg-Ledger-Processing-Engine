@@ -2,6 +2,7 @@ package com.panut.centralbanking.transactionservice.application.transactions.pip
 
 import com.panut.centralbanking.appcore.exceptions.SystemMisused;
 import com.panut.centralbanking.transactionservice.api.service.account.response.queryresult.AccountInfoForTransactionQueryResult;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.abstracts.CuttableTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.CustomAccountTransferData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.context.CustomAccountTransferDataFxContext;
 import com.panut.centralbanking.transactionservice.core.TransactionLineDirection;
@@ -16,7 +17,7 @@ import java.util.UUID;
 
 @Data
 @AllArgsConstructor
-public class AccountData {
+public class AccountData implements CuttableTransferData {
     private final String objectIdentity = UUID.randomUUID().toString();
 
 
@@ -128,6 +129,21 @@ public class AccountData {
                                                   final TransactionLineDirection reversedDirection,
                                                   final BigDecimal revertedConverted) {
         return reverse(line, reversedDirection, revertedConverted);
+    }
+
+    @Override
+    public BigDecimal getAmountToCut() {
+        return this.convertedAmount;
+    }
+
+    @Override
+    public AccountData acceptCut(final BigDecimal amount) {
+        return incrementConvertedAmount(amount);
+    }
+
+    @Override
+    public AccountData cut(final BigDecimal amount) {
+        return decrementConvertedAmount(amount);
     }
 
 
