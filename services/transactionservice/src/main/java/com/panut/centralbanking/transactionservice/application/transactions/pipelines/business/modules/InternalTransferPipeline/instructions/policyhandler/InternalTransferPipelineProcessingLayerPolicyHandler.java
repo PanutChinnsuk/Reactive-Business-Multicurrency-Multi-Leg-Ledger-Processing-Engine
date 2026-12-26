@@ -25,7 +25,7 @@ public class InternalTransferPipelineProcessingLayerPolicyHandler {
                                                                    final GetAccountsInfoForTransactionResponse accountsInfo,
                                                                    Map<String, T> modifiableAccountData) {
         cutPolicies.forEach(policy -> {
-            log.info("applying prcoessing cut policies, order {}",
+            log.info("applying cut policies, order {}",
                     policy.getOrder());
 
             var targetIdentifier = policy.getTargetAccountIdentifier();

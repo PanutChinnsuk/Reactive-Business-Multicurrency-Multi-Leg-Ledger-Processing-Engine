@@ -126,7 +126,7 @@ public class InternalTransferPipelineProcessor {
                     "base instead of system base currency, " + anotherForeignCurrency +
                     " to " + accountCurrency);
 
-            latestConversion = chain.getMyFxRate(anotherForeign.getAccountCurrency(),
+            latestConversion = chain.getMyFxRate(anotherForeignCurrency,
                     accountCurrency);
         }
 

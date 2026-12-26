@@ -8,6 +8,7 @@ import com.panut.centralbanking.transactionservice.api.service.fxRate.request.Fx
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.query.ExpectedLedgerTypes;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.query.LedgerAccountQuery;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.InternalLinearTransferPipelineData;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.cut.enums.TransferCutPolicyLayer;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.results.PerAccountResult;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.chain.TransferMultiGetPipelineChain;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.repository.BusinessPipelineRepository;
@@ -124,7 +125,7 @@ public class InternalLinearTransferPipelineModuleV1 {
                             chain.getCustomAccountTransferDataMap();
 
                     var transferPolicies = pipelineData.getLedgerPolicies();
-                    var cutPolicies = pipelineData.getCutPolicies();
+
 
                     Map<String, AccountData> postProcessingAccountData = new HashMap<>();
                     List<PerAccountResult> postProcessingAccountDataResults = new ArrayList<>();
@@ -132,7 +133,9 @@ public class InternalLinearTransferPipelineModuleV1 {
                     if (pipelineData.requiredBeforeProcessingCutPolicies()) {
                         log.info("Applying account data and before processing cut policies");
 
-                        applyCutPolicies(cutPolicies, accountsInfo,
+                        var preProcessingPolicies = pipelineData
+                                .getProcessingCutPolicies(TransferCutPolicyLayer.BEFORE_PROCESSING);
+                        applyCutPolicies(preProcessingPolicies, accountsInfo,
                                 preProcessingAccountData);
                     }
 
@@ -168,7 +171,10 @@ public class InternalLinearTransferPipelineModuleV1 {
 
                     if (pipelineData.requiredAfterProcessingCutPolicies()) {
                         log.info("Applying account data and after processing cut policies");
-                        applyCutPolicies(cutPolicies,
+
+                        var postProcessingPolicies = pipelineData
+                                .getProcessingCutPolicies(TransferCutPolicyLayer.AFTER_PROCESSING);
+                        applyCutPolicies(postProcessingPolicies,
                                 accountsInfo,
                                 postProcessingAccountData);
                     }

@@ -7,13 +7,19 @@ import com.panut.centralbanking.transactionservice.api.service.account.AccountSe
 import com.panut.centralbanking.transactionservice.api.service.account.request.GetAccountsInfoForTransactionRequest;
 import com.panut.centralbanking.transactionservice.api.service.account.response.GetAccountsInfoForTransactionResponse;
 import com.panut.centralbanking.transactionservice.api.service.fxRate.FxRateServiceController;
+import com.panut.centralbanking.transactionservice.api.service.fxRate.request.FxRateMultiGetLatestRequest;
 import com.panut.centralbanking.transactionservice.application.calculations.cuts.CutCalculator;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.InternalTransferPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.InternalLinearTransferPipelineData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.cut.TransferCutPolicy;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.cut.enums.TransferCutPolicyEnum;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.cut.enums.TransferCutPolicyLayer;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.ledger.CustomTransferLedgerPolicy;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.ledger.enums.TransferLedgerPolicyEnum;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.truthsource.CustomPerAccountFxTransferDataPolicy;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.CustomAccountTransferData;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.context.CustomAccountTransferDataFxContext;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.register.data.pre.AccountData;
+import com.panut.centralbanking.transactionservice.core.FxDirection;
 import com.panut.centralbanking.transactionservice.core.TransactionLineDirection;
 import com.panut.centralbanking.transactionservice.integration.transaction.cleanrepo.RepositoryCleanUp;
 import com.panut.centralbanking.transactionservice.integration.transaction.utils.DataBuilder;
@@ -67,7 +73,11 @@ public class CutProcessingTest implements IntegrationDevTest {
 
     private String account1 = DataBuilder.account1;
     private String account2 = DataBuilder.account2;
+    private String account3 = DataBuilder.emptyAccount3;
+    private String account4 = DataBuilder.emptyAccount4;
     private String internal1 = DataBuilder.internalAccount1;
+    private String internal2 = DataBuilder.internalAccount2;
+
     private BigDecimal amount = BigDecimal.valueOf(29152.2456);
     private BigDecimal cutPercent = BigDecimal.valueOf(0.1914);
 
@@ -77,8 +87,16 @@ public class CutProcessingTest implements IntegrationDevTest {
             new ParameterizedTypeReference<Map<String, AccountData>>() {};
 
     private GetAccountsInfoForTransactionResponse accountsInfo() {
-        return DataBuilder.validAccountsInfo(Set.of(internal1),
-                account1, account2, internal1);
+        var quote =  CurrencyCode.CAD;
+
+        Map<String, CurrencyCode> currencyCodeMap =
+                Map.of(account3, quote);
+
+        returnConversion(quote);
+
+        return DataBuilder.validAccountsInfo(Set.of(internal1, internal2, account4),
+                currencyCodeMap,
+                account1, account2, internal1, internal2, account3, account4);
     }
 
     private void returnAccountsInfo(GetAccountsInfoForTransactionResponse accountsInfo) {
@@ -88,12 +106,25 @@ public class CutProcessingTest implements IntegrationDevTest {
     }
 
     private List<TransferCutPolicy> cutPolicies(BigDecimal percent,
-                                                TransferCutPolicyEnum transferCutPolicyEnum) {
+                                                TransferCutPolicyLayer transferCutPolicyLayer) {
         return List.of(
                 new TransferCutPolicy(account2, internal1,
                         percent,
-                        transferCutPolicyEnum)
+                        transferCutPolicyLayer)
                         .order(0)
+        );
+    }
+
+    private List<TransferCutPolicy> nestedCutPolicies(BigDecimal percent) {
+        return List.of(
+                new TransferCutPolicy(account2, internal1,
+                        cutPercent,
+                        TransferCutPolicyLayer.BEFORE_PROCESSING)
+                        .order(0),
+                new TransferCutPolicy(internal1, internal2,
+                        cutPercent,
+                        TransferCutPolicyLayer.AFTER_PROCESSING)
+                        .order(1)
         );
     }
 
@@ -113,6 +144,74 @@ public class CutProcessingTest implements IntegrationDevTest {
     }
 
 
+    private InternalLinearTransferPipelineData nestedCut(List<TransferCutPolicy> cutPolicies) {
+        List<CustomAccountTransferData> transferData = List.of(
+                customAccountTransferData(account1, amount, TransactionLineDirection.DEBIT,
+                        account1),
+                customAccountTransferData(account2, amount, TransactionLineDirection.CREDIT,
+                        account2),
+                customAccountTransferData(internal1, BigDecimal.ZERO, TransactionLineDirection.CREDIT,
+                        internal1),
+                customAccountTransferData(internal2, BigDecimal.ZERO, TransactionLineDirection.CREDIT,
+                        internal2)
+        );
+
+
+        return new InternalLinearTransferPipelineData(transferData, null,
+                null, null, cutPolicies);
+    }
+
+    private InternalLinearTransferPipelineData nestedCutWithConversion(
+            List<TransferCutPolicy> cutPolicies) {
+
+
+
+        List<CustomAccountTransferData> transferData = List.of(
+                customAccountTransferData(account1, amount, TransactionLineDirection.DEBIT,
+                        account1),
+                customAccountTransferData(account2, amount, TransactionLineDirection.CREDIT,
+                        account2),
+                customAccountTransferData(internal1, BigDecimal.ZERO,
+                        TransactionLineDirection.CREDIT,
+                        internal1),
+
+                customAccountTransferData(account4, BigDecimal.ZERO,
+                        TransactionLineDirection.CLEARING_DEBIT,
+                        account4),
+
+                customAccountTransferData(internal2, BigDecimal.ZERO,
+                        TransactionLineDirection.CLEARING_CREDIT,
+                        internal2),
+                customAccountTransferData(account3, BigDecimal.ZERO,
+                        TransactionLineDirection.CREDIT,
+                        account3)
+                        .withFxContext(new CustomAccountTransferDataFxContext(
+                                FxDirection.BID,
+                                CustomPerAccountFxTransferDataPolicy.BASE_BUY_FOREIGN
+                        ))
+        );
+
+        var ledgerPolicies = List.of(
+                new CustomTransferLedgerPolicy(
+                        TransferLedgerPolicyEnum.CONTINUE_TRANSACTION)
+                        .continueTransaction(internal2, account3).order(0),
+                new CustomTransferLedgerPolicy(
+                        TransferLedgerPolicyEnum.CONTINUE_TRANSACTION)
+                        .continueTransaction(account3, account4).order(2)
+        );
+
+        return new InternalLinearTransferPipelineData(transferData, null,
+                ledgerPolicies, null, cutPolicies);
+    }
+
+    private void returnConversion(CurrencyCode quoteCurrency) {
+        var response = DataBuilder.singleMultiGetLatestConversions(quoteCurrency);
+
+        doReturn(Mono.just(response))
+                .when(fxRateServiceController)
+                .multiGetLatestFxRateExplicted(any(FxRateMultiGetLatestRequest.class));
+    }
+
 
     @AfterAll
     public void cleanUp() {
@@ -122,33 +221,67 @@ public class CutProcessingTest implements IntegrationDevTest {
 
     @Test
     public void shouldCutPostProcessing() {
-        commonCut(cutPolicies(cutPercent, TransferCutPolicyEnum.AFTER_PROCESSING));
+
+        var data = nonNestedCut(cutPolicies(cutPercent,
+                TransferCutPolicyLayer.AFTER_PROCESSING));
+
+        cut(data);
     }
 
     @Test
     public void shouldCutPreProcessing() {
-        commonCut(cutPolicies(cutPercent, TransferCutPolicyEnum.BEFORE_PROCESSING));
+
+        var data = nonNestedCut(cutPolicies(cutPercent,
+                TransferCutPolicyLayer.BEFORE_PROCESSING));
+
+        cut(data);
     }
 
-    private void commonCut(List<TransferCutPolicy> cutPolicies) {
+    @Test
+    public void shouldCutNested() {
+        var data = nestedCut(nestedCutPolicies(cutPercent));
+
+        cut(data);
+    }
+
+    @Test
+    public void shouldCutNestedWithConversion() {
+        var data = nestedCutWithConversion(nestedCutPolicies(cutPercent));
+
+        cut(data);
+    }
+
+    private void cut(InternalLinearTransferPipelineData data) {
         var accountsInfo = accountsInfo();
         returnAccountsInfo(accountsInfo);
 
-        var data = nonNestedCut(cutPolicies);
+        var currency =  CurrencyCode.getBaseCurrency();
+        var isNestedCutting = data.getCutPolicies().size() > 1;
 
         var result = internalTransferPipeline.customLinearTransfer(data).block();
         transactionIds.add(result.getTransactionId());
 
-        BigDecimal cut = CutCalculator.cut(amount, cutPercent,
-                CurrencyCode.getBaseCurrency());
+        BigDecimal cut = CutCalculator.cut(amount, cutPercent, currency);
 
 
         var lines = transactionLineTestRepository.findByTransactionId(result.getTransactionId())
                 .collectMap(a -> a.getAccountId()).block();
 
         var toLine = lines.get(internal1);
-        Assertions.assertEquals(cut.setScale(SeededDatabase.DATABASE_DECIMAL_DIGITS),
-                toLine.getConvertedAmount());
+
+
+
+        if (isNestedCutting) {
+            BigDecimal cutAfterCut = CutCalculator
+                    .cut(cut, cutPercent, currency);
+
+            var toLineNested = lines.get(internal2);
+            Assertions.assertEquals(cutAfterCut.setScale(SeededDatabase.DATABASE_DECIMAL_DIGITS),
+                    toLineNested.getConvertedAmount());
+        }else {
+            Assertions.assertEquals(cut.setScale(SeededDatabase.DATABASE_DECIMAL_DIGITS),
+                    toLine.getConvertedAmount());
+        }
 
     }
 

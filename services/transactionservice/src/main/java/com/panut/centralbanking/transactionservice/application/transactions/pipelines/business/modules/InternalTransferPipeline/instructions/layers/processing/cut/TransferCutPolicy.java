@@ -2,7 +2,7 @@ package com.panut.centralbanking.transactionservice.application.transactions.pip
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.panut.centralbanking.appcore.exceptions.BusinessException;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.cut.enums.TransferCutPolicyEnum;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.cut.enums.TransferCutPolicyLayer;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -17,17 +17,17 @@ public class TransferCutPolicy {
     private String targetAccountIdentifier;
     private String toAccountIdentifier;
     private BigDecimal percent;
-    private TransferCutPolicyEnum transferCutPolicyEnum;
+    private TransferCutPolicyLayer transferCutPolicyLayer;
     private int order = 0;
 
     public TransferCutPolicy(String targetAccountIdentifier,
                              String toAccountIdentifier,
                              BigDecimal percent,
-                             TransferCutPolicyEnum transferCutPolicyEnum) {
+                             TransferCutPolicyLayer transferCutPolicyLayer) {
         this.targetAccountIdentifier = targetAccountIdentifier;
         this.toAccountIdentifier = toAccountIdentifier;
         this.percent = percent;
-        this.transferCutPolicyEnum = transferCutPolicyEnum;
+        this.transferCutPolicyLayer = transferCutPolicyLayer;
     }
 
 

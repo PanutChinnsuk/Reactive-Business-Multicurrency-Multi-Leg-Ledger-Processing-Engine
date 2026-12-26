@@ -34,20 +34,30 @@ public class DataBuilder {
 
     public static GetAccountsInfoForTransactionResponse validAccountsInfo(Set<String> markedInternal,
                                                                           String... accountIds) {
+        return validAccountsInfo(markedInternal, null, accountIds);
+    }
+
+    public static GetAccountsInfoForTransactionResponse validAccountsInfo(Set<String> markedInternal,
+                                                                          Map<String, CurrencyCode> currencyCodeMap,
+                                                                          String... accountIds) {
         List<AccountInfoForTransactionQueryResult> queryResults = new ArrayList<>();
 
         Arrays.stream(accountIds).forEach(id -> {
+            var currency = CurrencyCode.getBaseCurrency();
+
+            if (currencyCodeMap != null && currencyCodeMap.containsKey(id))
+                currency = currencyCodeMap.get(id);
+
             queryResults.add(
                     new AccountInfoForTransactionQueryResult(id,
-                            CurrencyCode.getBaseCurrency(), AccountStatus.ACTIVE,
+                            currency, AccountStatus.ACTIVE,
                             markedInternal.contains(id)
-                    ? id : null)
+                                    ? id : null)
             );
         });
 
         return new GetAccountsInfoForTransactionResponse(queryResults);
     }
-
 
     public static GetAccountsInfoForTransactionResponse validAccountsInfo() {
         List<AccountInfoForTransactionQueryResult> queryResults =
@@ -63,21 +73,27 @@ public class DataBuilder {
         return new GetAccountsInfoForTransactionResponse(queryResults);
     }
 
-    public static FxRateGetResponse latestConversion(CurrencyCode quouteCurrency) {
+    public static FxRateGetResponse latestConversion(CurrencyCode baseCurrency,
+            CurrencyCode quouteCurrency) {
         return new FxRateGetResponse(account1,
                 BigDecimal.valueOf(25),
                 BigDecimal.valueOf(50),
                 BigDecimal.valueOf(37.5),
                 BigDecimal.valueOf(40),
-                CurrencyCode.getBaseCurrency(),
+                baseCurrency == null
+                ? CurrencyCode.getBaseCurrency()
+                : baseCurrency,
                 quouteCurrency,
                 LocalDateTime.now());
 
     }
 
     public static FxRateGetResponse latestConversion() {
-        return latestConversion(null);
+        return latestConversion(null, null);
+    }
 
+    public static FxRateGetResponse latestConversion(CurrencyCode quoteCurrency) {
+        return latestConversion(null, quoteCurrency);
     }
 
     public static FxRateMultiGetExplictedResponse singleMultiGetLatestConversions(CurrencyCode quote) {
@@ -87,6 +103,9 @@ public class DataBuilder {
         );
 
     }
+
+
+
 
     public static FxRateMultiGetExplictedResponse multiGetLatestConversions(CurrencyCode quote1,
                                                                    CurrencyCode quote2,

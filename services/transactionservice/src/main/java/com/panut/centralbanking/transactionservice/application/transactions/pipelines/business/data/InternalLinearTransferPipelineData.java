@@ -4,6 +4,7 @@ import com.panut.centralbanking.appcore.exceptions.BusinessException;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.information.InternalTransferCurrencyPair;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.entry.CustomTransferDataPolicy;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.cut.TransferCutPolicy;
+import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.cut.enums.TransferCutPolicyLayer;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.ledger.CustomTransferLedgerPolicy;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.v1.data.CustomAccountTransferData;
 import lombok.Getter;
@@ -20,6 +21,7 @@ public class InternalLinearTransferPipelineData implements AbstractPipelineTrans
     private final List<CustomTransferLedgerPolicy> ledgerPolicies;
     private final List<InternalTransferCurrencyPair> currencyPairs;
     private final List<TransferCutPolicy> cutPolicies;
+
 
 
 
@@ -112,12 +114,22 @@ public class InternalLinearTransferPipelineData implements AbstractPipelineTrans
 
     public boolean requiredAfterProcessingCutPolicies() {
         return cutPolicies.stream().anyMatch(policy ->
-                policy.getTransferCutPolicyEnum().AFTER_PROCESSING());
+                policy.getTransferCutPolicyLayer().AFTER_PROCESSING());
     }
 
     public boolean requiredBeforeProcessingCutPolicies() {
         return cutPolicies.stream().anyMatch(policy ->
-                policy.getTransferCutPolicyEnum().BEFORE_PROCESSING());
+                policy.getTransferCutPolicyLayer().BEFORE_PROCESSING());
+    }
+
+
+    public List<TransferCutPolicy> getProcessingCutPolicies(
+            final TransferCutPolicyLayer policyLayer
+    ) {
+        return cutPolicies
+                .stream().filter(policy ->
+                        policy.getTransferCutPolicyLayer().equals(policyLayer))
+                .toList();
     }
 
 

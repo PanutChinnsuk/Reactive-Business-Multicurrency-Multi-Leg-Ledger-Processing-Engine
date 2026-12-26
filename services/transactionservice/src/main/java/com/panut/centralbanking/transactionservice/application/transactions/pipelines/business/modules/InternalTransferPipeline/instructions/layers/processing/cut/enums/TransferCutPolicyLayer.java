@@ -1,6 +1,6 @@
 package com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.modules.InternalTransferPipeline.instructions.layers.processing.cut.enums;
 
-public enum TransferCutPolicyEnum {
+public enum TransferCutPolicyLayer {
     BEFORE_PROCESSING,
     AFTER_PROCESSING;
 

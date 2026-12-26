@@ -21,9 +21,6 @@ public class CustomAccountTransferDataFxContext {
     @Nullable
     private String targetFxAccountCurrencyId;
 
-    @Nullable
-    private String myFxAccountCurrencyId;
-
 
 
     @JsonIgnore
@@ -34,13 +31,7 @@ public class CustomAccountTransferDataFxContext {
     }
 
 
-    public CustomAccountTransferDataFxContext(FxDirection directionForFx,
-                                              CustomPerAccountFxTransferDataPolicy policy,
-                                              @Nullable String targetFxAccountCurrencyId) {
-        this.directionForFx = directionForFx;
-        this.policy = policy;
-        this.targetFxAccountCurrencyId = targetFxAccountCurrencyId;
-    }
+
 
 
 }
