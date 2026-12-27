@@ -43,31 +43,7 @@ public class UserAuthorityFilter implements WebFilter, Ordered {
                             .flatMap(possibleToken -> CoreClaims.toClaims(
                                     possibleToken, config.getApiKeyHMAC()))
                             .doOnNext(a -> log.debug("after CoreClaims.toClaims"))
-                            .map(validated -> {
-                                List<String> userAuthorities = CoreClaims
-                                        .getCollection(validated,
-                                                CoreClaims.USER_AUTHORITIES_CLAIM);
-                                String username = CoreClaims
-                                        .getValue(validated,
-                                                CoreClaims.USER_NAME_CLAIM);
-                                String userId = CoreClaims
-                                        .getValue(validated,
-                                                CoreClaims.USER_ID_CLAIM);
-                                String customerId = CoreClaims
-                                        .getValue(validated,
-                                                CoreClaims.CUSTOMER_ID_CLAIM);
-
-                                Long version = CoreClaims
-                                        .getLongValue(validated,
-                                                CoreClaims.VERSION);
-                                String sessionId = validated.getId();
-
-                                return new UserPrincipal(userAuthorities, username)
-                                        .withUserId(userId)
-                                        .withSessionId(sessionId)
-                                        .withVersion(version)
-                                        .withCustomerId(customerId);
-                            })
+                            .map(CoreClaims::claimsToUserPrincipal)
                             .doOnNext(a -> log.debug("after CoreClaims.getCollection" +
                                     " and CoreClaims.getValue and constructed new UserPrincipal"))
                             .map(userPrincipal ->

@@ -64,13 +64,7 @@ public class AccessServiceTest implements IntegrationDevTest {
     }
 
 
-    private void returnSecurityContext(Long version) {
 
-        doReturn(Mono.just(userPrincipal(version)))
-                .when(accessService)
-                .getUserPrincipal();
-
-    }
 
     private AccessSession accessSession(boolean expired,
                                         boolean sameUserId,
@@ -133,10 +127,10 @@ public class AccessServiceTest implements IntegrationDevTest {
 
     private void caseFallback(boolean duringFailure) {
         RedisConnectionTest.returnConnectionStatus(duringFailure, healthService);
-        returnSecurityContext(0L);
+        var userPrincipal = userPrincipal(0L);
         var access = accessSession(false, true, 0L);
 
-        StepVerifier.create(accessService.validate())
+        StepVerifier.create(accessService.validate(userPrincipal))
                 .expectNext(access)
                 .verifyComplete();
 

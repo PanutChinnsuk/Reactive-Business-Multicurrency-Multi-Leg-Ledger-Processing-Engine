@@ -2,6 +2,7 @@ package com.panut.centralbanking.appsecuritycore.signature.jwt;
 
 import com.panut.centralbanking.appcore.exceptions.Unauthorized;
 import com.panut.centralbanking.appsecuritycore.signature.secretkeys.HMACs;
+import com.panut.centralbanking.appsecuritycore.usersecurity.context.UserPrincipal;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import lombok.extern.slf4j.Slf4j;
@@ -40,54 +41,79 @@ public class CoreClaims {
        }).subscribeOn(Schedulers.boundedElastic());
     }
 
+    public static UserPrincipal claimsToUserPrincipal(final Claims validatedClaims) {
+        List<String> userAuthorities = CoreClaims
+                .getCollection(validatedClaims,
+                        CoreClaims.USER_AUTHORITIES_CLAIM);
+        String username = CoreClaims
+                .getValue(validatedClaims,
+                        CoreClaims.USER_NAME_CLAIM);
+        String userId = CoreClaims
+                .getValue(validatedClaims,
+                        CoreClaims.USER_ID_CLAIM);
+        String customerId = CoreClaims
+                .getValue(validatedClaims,
+                        CoreClaims.CUSTOMER_ID_CLAIM);
+
+        Long version = CoreClaims
+                .getLongValue(validatedClaims,
+                        CoreClaims.VERSION);
+        String sessionId = validatedClaims.getId();
+
+        return new UserPrincipal(userAuthorities, username)
+                .withUserId(userId)
+                .withSessionId(sessionId)
+                .withVersion(version)
+                .withCustomerId(customerId);
+    }
 
 
-    public static List<String> getCollection(Claims validatedClaim,
+    public static List<String> getCollection(Claims validatedClaims,
                                       String claim) {
-        List<String> listOf = validatedClaim.get(claim, List.class);
+        List<String> listOf = validatedClaims.get(claim, List.class);
         if (listOf == null) throwClaimNotFound(claim);
 
         return listOf;
     }
 
-    public static String getId(Claims validatedClaim) {
-        String value = validatedClaim.getId();
+    public static String getId(Claims validatedClaims) {
+        String value = validatedClaims.getId();
         if (value == null) throwClaimNotFound("Id");
 
         return value;
     }
 
-    public static String getValue(Claims validatedClaim,
+    public static String getValue(Claims validatedClaims,
                                   String claim) {
-        String value = validatedClaim.get(claim, String.class);
+        String value = validatedClaims.get(claim, String.class);
         if (value == null) throwClaimNotFound(claim);
 
         return value;
     }
 
-    public static Long getLongValue(Claims validatedClaim,
+    public static Long getLongValue(Claims validatedClaims,
                                   String claim) {
-        Long value = validatedClaim.get(claim, Long.class);
+        Long value = validatedClaims.get(claim, Long.class);
         if (value == null) throwClaimNotFound(claim);
 
         return value;
     }
 
-    public static Mono<List<String>> getCollectionMono(Claims validatedClaim,
+    public static Mono<List<String>> getCollectionMono(Claims validatedClaims,
                                                        String claim) {
-        return Mono.fromCallable(() -> getCollection(validatedClaim, claim))
+        return Mono.fromCallable(() -> getCollection(validatedClaims, claim))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
-    public static Mono<String> getValueMono(Claims validatedClaim,
+    public static Mono<String> getValueMono(Claims validatedClaims,
                                             String claim) {
-        return Mono.fromCallable(() -> getValue(validatedClaim, claim))
+        return Mono.fromCallable(() -> getValue(validatedClaims, claim))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
 
-    private static void throwClaimNotFound(String claim) {
+    private static void throwClaimNotFound(String claims) {
         throw new IllegalStateException("Validated claim" +
-                " does not contain " + claim + " claim.");
+                " does not contain " + claims + " claims.");
     }
 }

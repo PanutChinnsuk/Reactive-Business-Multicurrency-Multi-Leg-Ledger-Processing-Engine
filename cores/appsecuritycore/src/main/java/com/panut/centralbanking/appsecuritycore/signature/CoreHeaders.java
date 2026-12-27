@@ -38,22 +38,38 @@ public class CoreHeaders {
         return Mono.defer(() -> {
             return Mono.just(coreHeadersBody)
                     .map(body -> body.getExpectedHeader())
-                    .filter(possibleToken -> possibleToken != null &&
-                            possibleToken.startsWith(CorePrefixes.AUTHORIZATION_TOKEN_PREFIXED))
-                    .switchIfEmpty(Mono.error(() -> new IllegalStateException(
-                            "Header does not started with: " + CorePrefixes.AUTHORIZATION_TOKEN_PREFIXED
-                    )))
-                    .filter(afterPrefix -> afterPrefix != null &&
-                            !afterPrefix.isBlank())
-                    .switchIfEmpty(Mono.error(() -> new IllegalStateException(
-                            "Expecting token is empty."
-                    )))
-                    .map(fromHeader -> fromHeader.substring(
-                            CorePrefixes.AUTHORIZATION_TOKEN_PREFIXED.length()
-                    ));
+                    .filter(possibleToken -> possibleToken != null
+                            && !possibleToken.isBlank()
+                            && possibleToken.startsWith(CorePrefixes.AUTHORIZATION_TOKEN_PREFIXED))
+                    .switchIfEmpty(headerError("Header does not started with: "
+                            + CorePrefixes.AUTHORIZATION_TOKEN_PREFIXED))
+
+                    .flatMap(fromHeader -> {
+                        var sub = fromHeader.substring(
+                                CorePrefixes.AUTHORIZATION_TOKEN_PREFIXED.length()
+                        );
+
+                        if (sub == null || sub.isBlank())
+                            return headerError("Authorization header exists but result " +
+                                    "after substring AUTHORIZATION_TOKEN_PREFIXED is null or empty.");
+
+                        return Mono.just(sub);
+                    })
+                    .switchIfEmpty(headerError("Expecting token after substring " +
+                            "authirization token prefixed is empty."));
 
         });
 
+    }
+
+
+    private static  <T> Mono<T> headerError(String logMsg) {
+        return Mono.error(() -> {
+            log.error(logMsg);
+
+            return new IllegalStateException(
+                    "Session not found.");
+        });
     }
 
 }

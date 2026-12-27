@@ -2,6 +2,7 @@ package com.panut.centralbanking.securitygatewayservice.infrastructure.jwt;
 
 
 import com.panut.centralbanking.appsecuritycore.signature.jwt.CoreClaims;
+import com.panut.centralbanking.appsecuritycore.signature.secretkeys.HMACs;
 import com.panut.centralbanking.securitygatewayservice.api.request.CreateAccessRequest;
 import com.panut.centralbanking.securitygatewayservice.infrastructure.jwt.property.AccessProperty;
 import com.panut.centralbanking.securitygatewayservice.infrastructure.jwt.property.result.Expiries;
@@ -34,7 +35,7 @@ public class JwtService {
                                      final Expiries expiries,
                                      final String customerId) {
         return Mono.defer(() -> {
-            var secretKey = asSecretKey(securityProperty.getApiKey());
+            var secretKey = HMACs.stringToSecretKey(securityProperty.getApiKey());
 
             var token = Jwts.builder()
                     .expiration(Date.from(expiries.token()))
@@ -51,7 +52,5 @@ public class JwtService {
         }).subscribeOn(Schedulers.boundedElastic());
     }
 
-    public static SecretKey asSecretKey(final String any) {
-        return Keys.hmacShaKeyFor(any.getBytes(StandardCharsets.UTF_8));
-    }
+
 }

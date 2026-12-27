@@ -30,14 +30,23 @@ The engine brings together the processing, accounting, and management of financi
 ### What it provides more:
 
 - A non blocking processing architecture designed to support systems handling high transaction volumes and processing workloads.
+
 - Balanced multi currency double entry ledger accounting across every supported transaction type and processing topology. Whether a transaction involves a simple one to one transfer, multi-leg fund movements, many to many currency conversions, mixed converted and non converted legs, or combinations of multiple currencies, every transaction must maintain balanced debit and credit entries on both sides of the accounting records. Ledger consistency is a mandatory invariant of transaction processing, not an optional accounting step.
+
 - Automated multi currency handling, including currency validation, exchange rate resolution, conversion calculations, and multi currency transaction processing across every currencies.
+
 - Instruction based multi-leg transaction processing, allowing flexible configuration of transaction timelines and multiple alternative processing topologies for complex multi-leg financial operations.
+
 - Comprehensive ledger record keeping, automatically capturing and preserving transaction level accounting details, such as FX conversion directions, currency pairs, exchange rates applied, and associated debit/credit ledger movements for full trace and audit.
+
 - Comprehensive transaction recovery lifecycle, supporting cancellations, reversals, and transaction cloning across all supported transaction topologies, leveraging preserved transaction level accounting details to ensure accurate fund adjustments, ledger consistency, and traceable recovery operations.
+
 - Extensible transaction pipeline infrastructure, supporting customizable processing stages, execution flows, and business rules that can be adapted or extended without restructuring the entire transaction processing system.
+
 - Institution authorized operations alongside customer initiated payments, with coordinated processing across interconnected services while maintaining consistent transaction states and accounting records.
+
 - New, ongoing, or concurrent financial operations do not interfere with existing transaction workflows or compromise previously recorded ledger entries, regardless of their processing stage or execution level.
+
 - Automated refund handling.
 
 ---

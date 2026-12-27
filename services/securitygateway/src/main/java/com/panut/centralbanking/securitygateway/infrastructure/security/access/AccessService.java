@@ -72,8 +72,8 @@ public class AccessService {
                 });
     }
 
-    public Mono<AccessSession> validate() {
-        return getUserPrincipal()
+    public Mono<AccessSession> validate(final UserPrincipal userPrincipalHeader) {
+        return Mono.just(userPrincipalHeader)
                 .map(userPrincipal -> {
                     log.info("user principal into validation chain");
                     return new ValidationChain().userPrincipal(userPrincipal);
