@@ -1,5 +1,6 @@
 package com.panut.centralbanking.customerservice.infrastructure.config;
 
+import com.panut.centralbanking.appR2dbccore.flyway.DefaultFlywayBuilder;
 import org.flywaydb.core.Flyway;
 import org.springframework.boot.r2dbc.autoconfigure.R2dbcProperties;
 import org.springframework.context.annotation.Bean;
@@ -11,17 +12,8 @@ public class FlywayConfig {
 
     @Bean
     public Flyway flyway(R2dbcProperties prop) {
-        Flyway flyway = Flyway.configure()
-                .dataSource(prop.getUrl()
-                        .replace("r2dbc", "jdbc"),
-                        prop.getUsername(),
-                        prop.getPassword())
-                .batch(true)
-                .baselineOnMigrate(true)
-                .table("customer_service_flyway_history")
-                .load();
-
-        flyway.migrate();
-        return flyway;
+        return DefaultFlywayBuilder
+                .defaultFlywayMigrated(prop,
+                        "customer_service_flyway_history");
     }
 }
