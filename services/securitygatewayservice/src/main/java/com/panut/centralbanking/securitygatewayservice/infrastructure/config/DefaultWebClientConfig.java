@@ -8,6 +8,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 public class DefaultWebClientConfig {
 
     @Bean
+    @LoadBalanced
     public WebClient.Builder builder() {
         return WebClient.builder();
     }

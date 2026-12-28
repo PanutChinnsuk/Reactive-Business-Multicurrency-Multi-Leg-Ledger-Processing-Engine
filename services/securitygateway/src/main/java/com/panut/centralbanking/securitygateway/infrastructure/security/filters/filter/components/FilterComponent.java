@@ -34,7 +34,7 @@ public class FilterComponent {
                             forwarded.getPossibleUserPrincipal().getUserId()
                     );
                 })
-                .doOnNext(a ->
+                .doOnSuccess(a ->
                         log.info("rateLimiting component"));
     }
 
@@ -50,7 +50,7 @@ public class FilterComponent {
 
                     return accessService.validate(forwarded.getPossibleUserPrincipal());
                 })
-                .doOnNext(a ->
+                .doOnSuccess(a ->
                         log.info("validateAccess component"));
     }
 

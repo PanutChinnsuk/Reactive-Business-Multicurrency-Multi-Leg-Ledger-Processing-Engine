@@ -2,6 +2,7 @@ package com.panut.centralbanking.securitygatewayservice.integration;
 
 import com.panut.centralbanking.appcore.integrationtest.SeededDatabase;
 import com.panut.centralbanking.appsecuritycore.signature.jwt.CoreClaims;
+import com.panut.centralbanking.appsecuritycore.signature.secretkeys.HMACs;
 import com.panut.centralbanking.securitygatewayservice.IntegrationDevTest;
 import com.panut.centralbanking.securitygatewayservice.api.request.CreateAccessRequest;
 import com.panut.centralbanking.securitygatewayservice.api.service.customer.CustomerServiceController;
@@ -50,7 +51,7 @@ public class AccessLifeCycleTest implements IntegrationDevTest {
 
     private Claims toClaims(String token) {
         return Jwts.parser()
-                .verifyWith(JwtService.asSecretKey(property.getApiKey()))
+                .verifyWith(HMACs.stringToSecretKey(property.getApiKey()))
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
