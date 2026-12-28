@@ -89,7 +89,7 @@ The engine brings together the processing, accounting, and management of financi
    - [8.3 Query Optimization](docs/DataHandlingDatabaseOptimization/Optimization.md)
    - [8.4 Failure Handling & Data Recovery](docs/DataHandlingDatabaseOptimization/FailureAndRecoveryHandling.md)
 9. [Internal Libraries & Shared Components](docs/InternalLibrariesSharedComponents/ProjectCoresLibraries.md)
-10. [Technology Stack](docs/TechnologyStack/TechnologyStacks.md)
+10. [Core Technology Stack](docs/TechnologyStack/TechnologyStacks.md)
 11. [Project Structure](docs/ProjectStructure/ProjectStructure.md)
 12. [Installation & Local Development](docs/InstallationLocalDevelopment/LocalDevelopmentOverview.md)
 13. [References & Technical Documentation](docs/ReferencesTechnicalDocumentation/ExtraReferences.md)
