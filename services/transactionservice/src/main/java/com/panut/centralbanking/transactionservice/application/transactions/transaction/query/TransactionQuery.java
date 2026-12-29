@@ -21,13 +21,6 @@ public class TransactionQuery {
         this.transactionRepository = transactionRepository;
     }
 
-    public Mono<TransactionType> getTransactionType(final String transactionId) {
-        return transactionRepository.getTransactionType(transactionId)
-                .switchIfEmpty(Mono.error(()
-                -> new NotFound("Transaction type from id of " + transactionId +
-                        " not found.")));
-    }
-
     public Mono<Transaction> findById(final String transactionId,
                                       final TransactionStatus... expectedStatuses) {
         return transactionRepository.findTransactionById(transactionId,

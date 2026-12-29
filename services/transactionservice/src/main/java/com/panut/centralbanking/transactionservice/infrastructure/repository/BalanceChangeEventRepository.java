@@ -23,7 +23,7 @@ public interface BalanceChangeEventRepository
             SELECT e.id
             FROM transaction_balance_change_events e
             JOIN transactions t
-            ON t.id = e.transaction_id AND e.status IN (:expectedStatuses)
+            ON t.id = e.transaction_id AND t.status IN (:expectedStatuses)
             WHERE e.status = :eventStatus AND
             e.balance_change_type IN (:expectedBalanceTypes) AND
             (e.blacklist_expires_at IS NULL OR e.blacklist_expires_at < :currentTimestamp)

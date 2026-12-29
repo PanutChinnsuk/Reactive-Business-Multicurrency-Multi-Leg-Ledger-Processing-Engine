@@ -61,7 +61,5 @@ public class LedgerAccountQuery {
                 });
     }
 
-    public Mono<String> findExistNotThrow() {
-        return ledgerAccountRepository.getIdExists();
-    }
+
 }

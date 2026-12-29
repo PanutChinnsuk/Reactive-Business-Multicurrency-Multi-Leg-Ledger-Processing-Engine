@@ -12,7 +12,6 @@ public interface TransactionLineRepository extends ReactiveCrudRepository<Transa
     @Query("""
             SELECT tl.* FROM transaction_lines tl
             WHERE tl.transaction_id = :transactionId
-            FOR UPDATE
             """)
     Flux<TransactionLine> findTransactionLines(@Param("transactionId") String transactionId);
 

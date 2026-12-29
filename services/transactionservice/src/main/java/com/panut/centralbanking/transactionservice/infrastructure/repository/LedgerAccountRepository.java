@@ -16,11 +16,7 @@ import java.util.Set;
 public interface LedgerAccountRepository extends ReactiveCrudRepository<LedgerAccount, String> {
 
 
-    @Query("""
-            SELECT l.id FROM transaction_ledger_accounts l
-            ORDER BY l.created_at DESC LIMIT 1 FOR UPDATE
-            """)
-    Mono<String> getIdExists();
+
 
     Mono<Boolean> existsByCode(String code);
 

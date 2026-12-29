@@ -31,21 +31,6 @@ public interface TransactionRepository extends ReactiveCrudRepository<Transactio
 
 
     @Query("""
-            SELECT t.transaction_type FROM transactions t
-            WHERE t.id = :transactionId
-            """)
-    Mono<TransactionType> getTransactionType(@Param("transactionId") String transactionId);
-
-
-    @Query("""
-            SELECT t.id FROM transactions t
-            WHERE t.status = :status
-            FOR UPDATE SKIP LOCKED
-            """)
-    Flux<String> getTransactionIdsWithStatus(@Param("status") TransactionStatus status,
-                                             @Param("sizeLimit") int sizeLimit);
-
-    @Query("""
             SELECT t.id FROM transactions t
             WHERE t.status = :pendingStatus
             AND t.id NOT LIKE :excludedIdFlag

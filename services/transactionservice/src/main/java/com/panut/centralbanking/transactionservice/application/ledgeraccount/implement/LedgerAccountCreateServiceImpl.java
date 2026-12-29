@@ -6,6 +6,8 @@ import com.panut.centralbanking.transactionservice.application.ledgeraccount.Led
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.query.LedgerAccountQuery;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.service.LedgerAccountCreateService;
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.validate.LedgerAccountPersistValidator;
+import com.panut.centralbanking.transactionservice.application.worker.WorkerService;
+import com.panut.centralbanking.transactionservice.core.WorkerName;
 import com.panut.centralbanking.transactionservice.infrastructure.model.LedgerAccount;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -20,19 +22,22 @@ public class LedgerAccountCreateServiceImpl implements LedgerAccountCreateServic
     private final LedgerAccountRepositoryManager manager;
     private final LedgerAccountQuery query;
     private final LedgerAccountPersistValidator persistValidator;
+    private final WorkerService workerService;
 
     public LedgerAccountCreateServiceImpl(LedgerAccountRepositoryManager manager,
                                           LedgerAccountQuery query,
-                                          LedgerAccountPersistValidator persistValidator) {
+                                          LedgerAccountPersistValidator persistValidator,
+                                          WorkerService workerService) {
         this.manager = manager;
         this.query = query;
         this.persistValidator = persistValidator;
+        this.workerService = workerService;
     }
 
 
     @Override
     public Mono<CommonResult> createLedgerAccount(final LedgerAccountCreateRequest r) {
-        return query.findExistNotThrow()
+        return workerService.initWorker(WorkerName.CONCURRENCY)
                 .then(persistValidator.validateDuplicates(r.getCode()))
                 .flatMap(code -> manager.save(LedgerAccount.builder()
                         .ledgerType(r.getLedgerType())
