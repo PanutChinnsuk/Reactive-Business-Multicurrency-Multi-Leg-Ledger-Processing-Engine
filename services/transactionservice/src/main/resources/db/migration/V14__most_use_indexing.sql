@@ -3,18 +3,20 @@
 CREATE INDEX idx_transaction_balance_change_events_clearing
 ON transaction_balance_change_events (
     status,
-    balance_change_type,
-    blacklist_expires_at,
     created_at,
-    transaction_id
+    transaction_id,
+    balance_change_type,
+    blacklist_expires_at
+
 );
 
 CREATE INDEX idx_transaction_balance_change_events_applying
 ON transaction_balance_change_events (
     status,
-    applying_expires_at,
     created_at,
-    transaction_id
+    transaction_id,
+    applying_expires_at
+
 );
 
 CREATE INDEX idx_transaction_balance_change_events_scan_transaction
@@ -28,9 +30,9 @@ CREATE INDEX idx_transaction_fx_rate_service_fallback_scan_latest
 ON transaction_fx_rate_service_fallback (
     base_currency,
     quote_currency,
+    timestamp,
     cache_version,
-    expires_at,
-    timestamp
+    expires_at
 );
 
 
