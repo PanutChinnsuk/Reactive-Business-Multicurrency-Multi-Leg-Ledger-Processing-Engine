@@ -50,8 +50,7 @@ public interface AccountOverdraftRepository
             JOIN accounts a ON
             a.customer_id = :customerId AND a.id = :accountId AND
             od.account_id = a.id
-            WHERE od.status = :unpaidStatus AND
-            a.id = :accountId LIMIT 1
+            WHERE od.status = :unpaidStatus LIMIT 1
             """)
     Mono<String> stillUnpaid(@Param("customerId") String currentCustomerId,
                              @Param("accountId") String currentAccountId,

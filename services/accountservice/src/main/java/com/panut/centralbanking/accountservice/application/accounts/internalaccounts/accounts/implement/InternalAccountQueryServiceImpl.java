@@ -59,7 +59,7 @@ public class InternalAccountQueryServiceImpl implements InternalAccountQueryServ
         return internalAccountRepository
                 .getInternalAccounts(internalAccountProperty.getCurrentBankBranch(),
                         FX_POLICY)
-                .as(flux -> toMap(2, flux))
+                .as(flux -> toMap(FX_POLICY.size(), flux))
                 .map(GetFxInternalAccountResponse::withMap);
     }
 }

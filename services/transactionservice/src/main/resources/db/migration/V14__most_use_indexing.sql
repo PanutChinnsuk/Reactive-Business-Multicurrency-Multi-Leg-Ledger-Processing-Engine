@@ -29,6 +29,7 @@ ON transaction_fx_rate_service_fallback (
     base_currency,
     quote_currency,
     cache_version,
+    expires_at,
     timestamp
 );
 

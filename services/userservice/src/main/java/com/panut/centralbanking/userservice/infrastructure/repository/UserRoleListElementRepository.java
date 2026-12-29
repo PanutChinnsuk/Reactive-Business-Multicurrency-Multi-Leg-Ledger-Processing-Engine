@@ -15,8 +15,8 @@ public interface UserRoleListElementRepository
     Mono<Boolean> existsByUserRoleEnum(UserRoleEnum userRoleEnum);
 
     @Query("""
-            SELECT e.id FROM user_role_list e
-            WHERE e.role_enum = :userRoleEnum
+            SELECT ure.id FROM user_role_list ure
+            WHERE ure.role_enum = :userRoleEnum
             """)
     Mono<String> findIdByUserRoleEnum(@Param("userRoleEnum") UserRoleEnum userRoleEnum);
 

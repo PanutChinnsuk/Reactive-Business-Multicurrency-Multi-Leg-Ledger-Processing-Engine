@@ -14,9 +14,9 @@ public interface UserRoleRepository
 
     @Query("""
             SELECT ur.id FROM user_roles ur
-            INNER JOIN user_role_list urle
-            ON urle.role_enum = :adding AND
-            urle.id = ur.user_role_list_element_id
+            INNER JOIN user_role_list ure
+            ON ure.role_enum = :adding AND
+            ure.id = ur.user_role_list_element_id
             WHERE ur.user_id = :userId
             """)
     Mono<String> alreadyExists(@Param("userId") String userId,
