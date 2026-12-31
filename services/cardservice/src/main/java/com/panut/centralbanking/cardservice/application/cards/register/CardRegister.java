@@ -7,48 +7,48 @@ import com.panut.centralbanking.cardservice.application.cards.utils.CardInfoGene
 import com.panut.centralbanking.cardservice.application.property.CardProperty;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 @Component
 @Slf4j
 public class CardRegister {
     private final CardProperty property;
     private final SimpleCardEncryption simpleCardEncryption;
+    private final CardInfoGenerator cardInfoGenerator;
+    private final CardIndexGenerator cardIndexGenerator;
 
     public CardRegister(CardProperty property,
-                        SimpleCardEncryption simpleCardEncryption) {
+                        SimpleCardEncryption simpleCardEncryption,
+                        CardInfoGenerator cardInfoGenerator,
+                        CardIndexGenerator cardIndexGenerator) {
         this.property = property;
         this.simpleCardEncryption = simpleCardEncryption;
+        this.cardIndexGenerator = cardIndexGenerator;
+        this.cardInfoGenerator = cardInfoGenerator;
     }
 
 
-    public RegisteredCardResult register() {
-        var preIndexCardNumber = CardInfoGenerator.simplePreIndexCardNumber();
-        var preIndexCCV = CardInfoGenerator.simpleCCV();
+    public Mono<RegisteredCardResult> register() {
+        return Mono.defer(() -> {
+            var preIndexCardNumber = cardInfoGenerator.simplePreIndexCardNumber();
+            var preIndexCCV = cardInfoGenerator.simplePreIndexCCV();
 
-        var numberIndex = CardIndexGenerator.simpleIndex(preIndexCardNumber);
-        var cardNumber = CardInfoGenerator.removePreIndex(preIndexCardNumber);
-        var ccv = CardInfoGenerator.removePreIndex(preIndexCCV);
-        var currentKeyVersion = property.getCurrentEncryptionVersion();
+            var numberIndex = cardIndexGenerator.simpleIndex(preIndexCardNumber);
+            var cardNumber = cardInfoGenerator.removePreIndex(preIndexCardNumber);
+            var ccv = cardInfoGenerator.removePreIndex(preIndexCCV);
+            var currentKeyVersion = property.getCurrentEncryptionVersion();
 
-        String encodedCardNumber;
-        String encodedCCV;
-
-        try {
-            encodedCardNumber = simpleCardEncryption
+            String encryptedCardNumber = simpleCardEncryption
                     .encrypt(cardNumber, currentKeyVersion);
-            encodedCCV = simpleCardEncryption
+            String encryptedCCV = simpleCardEncryption
                     .encrypt(ccv, currentKeyVersion);
-        }catch (Exception e) {
-            log.info("Encryption error, {}", e.getLocalizedMessage());
-            throw new BusinessException(e.getLocalizedMessage());
-        }
 
-
-
-        return new RegisteredCardResult(encodedCardNumber,
-                numberIndex,
-                encodedCCV,
-                property.getExpiry(),
-                currentKeyVersion);
+            return Mono.just(new RegisteredCardResult(encryptedCardNumber,
+                    numberIndex,
+                    encryptedCCV,
+                    property.getExpiry(),
+                    currentKeyVersion));
+        }).subscribeOn(Schedulers.boundedElastic());
     }
 }

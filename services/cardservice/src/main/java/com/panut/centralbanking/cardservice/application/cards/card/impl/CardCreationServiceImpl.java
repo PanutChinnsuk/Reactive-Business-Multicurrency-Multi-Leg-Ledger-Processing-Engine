@@ -30,7 +30,7 @@ public class CardCreationServiceImpl implements CardCreationService {
 
     @Override
     public Mono<CommonResult<CardCreationResponse>> createCard(final CardCreationRequest r) {
-        return Mono.just(cardRegister.register())
+        return cardRegister.register()
                 .flatMap(result -> {
                     return cardManager.save(Card.builder()
                             .accountId(r.getAccountId())

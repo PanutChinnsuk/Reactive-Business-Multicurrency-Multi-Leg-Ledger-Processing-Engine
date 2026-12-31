@@ -1,6 +1,7 @@
 package com.panut.centralbanking.cardservice.application.property;
 
 import com.panut.centralbanking.appcore.exceptions.SystemMisused;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
@@ -34,5 +35,9 @@ public class CardProperty {
     public LocalDateTime getExpiry() {
         return LocalDateTime.now()
                 .plusYears(expireYears);
+    }
+
+    public Long getNextEncryptionVersion() {
+        return currentEncryptionVersion + 1;
     }
 }

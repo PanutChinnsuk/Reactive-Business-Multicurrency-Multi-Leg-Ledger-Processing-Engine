@@ -37,5 +37,23 @@ public class CardCredential extends VersionedUUIDStringEntity {
 
         setInsert(cardId);
     }
+
+
+    public CardCredential changeEncryptVersion(final Long version) {
+        this.encryptVersion = version;
+
+        return this;
+    }
+
+
+    public CardCredential migrateCCV(final String newEncryptedCCV,
+                                     final Long newVersion) {
+        this.ccv = newEncryptedCCV;
+        this.encryptVersion = newVersion;
+
+        return this;
+    }
+
+
 }
 

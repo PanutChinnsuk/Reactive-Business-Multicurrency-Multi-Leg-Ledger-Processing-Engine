@@ -24,9 +24,7 @@ public class SimpleEncryptionTest implements IntegrationDevTest {
 
 
     @Test
-    public void shouldEncrypt() throws InvalidAlgorithmParameterException,
-            NoSuchPaddingException, IllegalBlockSizeException,
-            NoSuchAlgorithmException, BadPaddingException, InvalidKeyException {
+    public void shouldEncrypt() {
         String value = "value";
         var keyVersion = property.getCurrentEncryptionVersion();
 

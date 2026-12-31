@@ -41,4 +41,10 @@ public class Card extends VersionedUUIDStringEntity {
 
         setInsert();
     }
+
+    public Card migrateCardNumber(final String newEncrypted) {
+        this.cardNumber = newEncrypted;
+
+        return this;
+    }
 }

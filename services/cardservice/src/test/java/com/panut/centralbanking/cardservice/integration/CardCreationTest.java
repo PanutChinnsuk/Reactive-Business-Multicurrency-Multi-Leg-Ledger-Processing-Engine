@@ -4,6 +4,7 @@ import com.panut.centralbanking.appcore.exceptions.BusinessException;
 import com.panut.centralbanking.appcore.integrationtest.SeededDatabase;
 import com.panut.centralbanking.cardservice.IntegrationDevTest;
 import com.panut.centralbanking.cardservice.api.request.CardCreationRequest;
+import com.panut.centralbanking.cardservice.api.response.CardCreationResponse;
 import com.panut.centralbanking.cardservice.application.cards.card.impl.CardCreationServiceImpl;
 import com.panut.centralbanking.cardservice.application.cards.query.CardQuery;
 import com.panut.centralbanking.cardservice.application.cards.utils.CardIndexGenerator;
@@ -16,11 +17,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import reactor.test.StepVerifier;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.mockito.Mockito.*;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class CardCreationTest implements IntegrationDevTest {
@@ -39,7 +43,11 @@ public class CardCreationTest implements IntegrationDevTest {
     @Autowired
     private SimpleCardEncryption simpleCardEncryption;
 
+    @MockitoSpyBean
+    private CardIndexGenerator cardIndexGenerator;
 
+    @MockitoSpyBean
+    private CardInfoGenerator cardInfoGenerator;
 
     private List<String> cardIds = new ArrayList<>();
 
@@ -56,6 +64,18 @@ public class CardCreationTest implements IntegrationDevTest {
 
     @Test
     public void shouldCreateCard() {
+        var preIndexCardNumber = cardInfoGenerator.simplePreIndexCardNumber();
+        var preIndexCcv = cardInfoGenerator.simplePreIndexCCV();
+
+        var postIndexCardNumber = cardInfoGenerator.removePreIndex(preIndexCardNumber);
+        var postIndexCCV = cardInfoGenerator.removePreIndex(preIndexCcv);
+
+        doReturn(preIndexCardNumber)
+                .when(cardInfoGenerator)
+                        .simplePreIndexCardNumber();
+        doReturn(preIndexCcv)
+                .when(cardInfoGenerator)
+                .simplePreIndexCCV();
 
         StepVerifier.create(cardCreationService.createCard(cardCreationRequest())
                         .flatMap(response -> {
@@ -69,25 +89,20 @@ public class CardCreationTest implements IntegrationDevTest {
                                         var credential = fullCard.cardCredential();
                                         var keyVersion = credential.getEncryptVersion();
 
-                                        try {
-                                            var cardNumber = simpleCardEncryption
-                                                    .decrypt(card.getCardNumber(),
-                                                            keyVersion);
+                                        var cardNumber = simpleCardEncryption
+                                                .decrypt(card.getCardNumber(),
+                                                        keyVersion);
 
-                                            var ccv = simpleCardEncryption
-                                                    .decrypt(credential.getCcv(),
-                                                            keyVersion);
+                                        var ccv = simpleCardEncryption
+                                                .decrypt(credential.getCcv(),
+                                                        keyVersion);
 
-                                            Assertions.assertEquals(
-                                                    CardInfoGenerator.defaultCardNumberSize,
-                                                    cardNumber.length());
-                                            Assertions.assertEquals(
-                                                    CardInfoGenerator.defaultCCVSize,
-                                                    ccv.length());
-                                        }catch (Exception e) {
-                                            throw new BusinessException(e
-                                                    .getLocalizedMessage());
-                                        }
+                                        Assertions.assertEquals(
+                                                postIndexCardNumber,
+                                                cardNumber);
+                                        Assertions.assertEquals(
+                                                postIndexCCV,
+                                                ccv);
 
 
 
@@ -100,4 +115,23 @@ public class CardCreationTest implements IntegrationDevTest {
                 .verifyComplete();
 
     }
+
+
+    @Test
+    public void shouldConflictSameCardIndex() {
+        var preIndexCardNumber = cardInfoGenerator.simplePreIndexCardNumber();
+
+        doReturn(preIndexCardNumber)
+                .when(cardInfoGenerator)
+                .simplePreIndexCardNumber();
+
+        var result = cardCreationService.createCard(cardCreationRequest()).block()
+                .getOptionalBody();
+        cardIds.add(result.getCardId());
+
+        Assertions.assertThrows(DataIntegrityViolationException.class,
+                () -> cardCreationService.createCard(cardCreationRequest()).block());
+    }
+
+
 }

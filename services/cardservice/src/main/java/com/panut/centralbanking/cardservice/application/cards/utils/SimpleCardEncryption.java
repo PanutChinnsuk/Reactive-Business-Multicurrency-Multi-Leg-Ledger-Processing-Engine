@@ -1,5 +1,6 @@
 package com.panut.centralbanking.cardservice.application.cards.utils;
 
+import com.panut.centralbanking.appcore.exceptions.BusinessException;
 import com.panut.centralbanking.cardservice.application.property.CardProperty;
 import org.springframework.stereotype.Component;
 
@@ -44,7 +45,7 @@ public class SimpleCardEncryption {
         );
     }
 
-    public String encrypt(final String any,
+    private String encryptValue(final String any,
                           final Long keyVersion) throws NoSuchPaddingException,
             NoSuchAlgorithmException, InvalidAlgorithmParameterException,
             InvalidKeyException, IllegalBlockSizeException, BadPaddingException {
@@ -66,7 +67,7 @@ public class SimpleCardEncryption {
     }
 
 
-    public String decrypt(final String any,
+    private String decryptValue(final String any,
                           final Long keyVersion) throws NoSuchPaddingException,
             NoSuchAlgorithmException,
             InvalidAlgorithmParameterException, InvalidKeyException,
@@ -92,6 +93,26 @@ public class SimpleCardEncryption {
         var decrypted = cipher.doFinal(value);
 
         return new String(decrypted, StandardCharsets.UTF_8);
+    }
+
+    public String encrypt(final String any,
+                               final Long keyVersion) {
+        try {
+            return encryptValue(any, keyVersion);
+        }catch (Exception e) {
+            throw new BusinessException("Failed to encrypt value (AES), " +
+                    e.getLocalizedMessage());
+        }
+    }
+
+    public String decrypt(final String any,
+                          final Long keyVersion) {
+        try {
+            return decryptValue(any, keyVersion);
+        }catch (Exception e) {
+            throw new BusinessException("Failed to decrypt value (AES), " +
+                    e.getLocalizedMessage());
+        }
     }
 
 

@@ -17,5 +17,6 @@ public class CardPropertyTest implements IntegrationDevTest {
         Assertions.assertTrue(property.getExpireYears() > 0);
         Assertions.assertTrue(property.getCurrentEncryptionVersion() > 0);
         Assertions.assertFalse(property.getEncryptionVersion().isEmpty());
+        Assertions.assertTrue(property.getEncryptionVersion().size() >= 2);
     }
 }
