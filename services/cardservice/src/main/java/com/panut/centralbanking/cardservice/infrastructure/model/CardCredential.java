@@ -2,6 +2,7 @@ package com.panut.centralbanking.cardservice.infrastructure.model;
 
 
 import com.panut.centralbanking.appR2dbccore.persistence.UUIDBasedStringEntity;
+import com.panut.centralbanking.appR2dbccore.persistence.VersionedUUIDStringEntity;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
 @Table("card_credentials")
 @NoArgsConstructor
 @Getter
-public class CardCredential extends UUIDBasedStringEntity {
+public class CardCredential extends VersionedUUIDStringEntity {
     @Column("expiry")
     private LocalDateTime expiry;
 
@@ -21,14 +22,14 @@ public class CardCredential extends UUIDBasedStringEntity {
     private String ccv;
 
     @Column("encrypt_version")
-    private String encryptVersion;
+    private Long encryptVersion;
 
 
     @Builder
     public CardCredential(String cardId,
                           LocalDateTime expiry,
                           String ccv,
-                          String encryptVersion) {
+                          Long encryptVersion) {
         this.expiry = expiry;
         this.ccv = ccv;
         this.encryptVersion = encryptVersion;

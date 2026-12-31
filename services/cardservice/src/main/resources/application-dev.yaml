@@ -1,6 +1,14 @@
 server:
   port: 8066
 
+
+card:
+  expire-years: 5
+  currentEncryptionVersion: 1
+  encryptionVersion:
+    1: devKeyKeyKeyKeyKeyKeyKeyKeyKeyK1
+    2: devKeyKeyKeyKeyKeyKeyKeyKeyKeyK2
+
 spring:
   application:
     name: cardservice
