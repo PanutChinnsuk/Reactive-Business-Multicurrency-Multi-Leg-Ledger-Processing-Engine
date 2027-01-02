@@ -7,7 +7,7 @@ import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecur
 import com.panut.centralbanking.transactionservice.IntegrationDevTest;
 import com.panut.centralbanking.transactionservice.api.request.user.AbsoluteTransferRequest;
 import com.panut.centralbanking.transactionservice.api.service.account.AccountServiceController;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
+import com.panut.centralbanking.transactionservice.api.response.user.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.implement.CommonTransactionServiceImpl;
 import com.panut.centralbanking.transactionservice.infrastructure.model.TransactionLine;
 import com.panut.centralbanking.transactionservice.integration.transaction.cleanrepo.RepositoryCleanUp;

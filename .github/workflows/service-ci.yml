@@ -26,6 +26,7 @@ jobs:
           - userservice
           - authenticationservice
           - ticketservice
+          - cardservice
 
     services:
       mysql:

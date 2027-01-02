@@ -8,6 +8,7 @@ import com.panut.centralbanking.securitygatewayservice.infrastructure.jwt.proper
 import com.panut.centralbanking.securitygatewayservice.infrastructure.jwt.property.result.Expiries;
 import com.panut.centralbanking.securitygatewayservice.infrastructure.jwt.property.SecurityProperty;
 import com.panut.centralbanking.securitygatewayservice.infrastructure.model.AccessSession;
+import com.panut.centralbanking.securitygatewayservice.infrastructure.model.RefreshSession;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Service;
@@ -45,6 +46,22 @@ public class JwtService {
                     .claim(CoreClaims.USER_AUTHORITIES_CLAIM, r.getUserRoles())
                     .claim(CoreClaims.USER_NAME_CLAIM, r.getUsername())
                     .claim(CoreClaims.VERSION, access.getDefaultVersionValue())
+                    .signWith(secretKey)
+                    .compact();
+
+            return Mono.just(token);
+        }).subscribeOn(Schedulers.boundedElastic());
+    }
+
+
+    public Mono<String> createRefresh(final RefreshSession refreshSession,
+                                      final Expiries expiries) {
+        return Mono.defer(() -> {
+            var secretKey = HMACs.stringToSecretKey(securityProperty.getApiKey());
+
+            var token = Jwts.builder()
+                    .expiration(Date.from(expiries.token()))
+                    .id(refreshSession.getId())
                     .signWith(secretKey)
                     .compact();
 

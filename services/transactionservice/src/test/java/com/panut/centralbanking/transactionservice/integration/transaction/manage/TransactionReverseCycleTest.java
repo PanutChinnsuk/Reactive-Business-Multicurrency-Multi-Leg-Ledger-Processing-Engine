@@ -3,7 +3,7 @@ package com.panut.centralbanking.transactionservice.integration.transaction.mana
 
 import com.panut.centralbanking.transactionservice.IntegrationDevTest;
 import com.panut.centralbanking.transactionservice.application.transactions.contents.ContentService;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.manage.TransactionManagePipelineResult;
+import com.panut.centralbanking.transactionservice.api.response.user.TransactionManagePipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.manage.reverse.TransactionReversePipeline;
 import com.panut.centralbanking.transactionservice.infrastructure.model.TransactionLine;
 import com.panut.centralbanking.transactionservice.integration.transaction.cleanrepo.RepositoryCleanUp;

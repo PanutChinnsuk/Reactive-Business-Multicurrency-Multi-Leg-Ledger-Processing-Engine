@@ -11,6 +11,7 @@ import java.util.Arrays;
 @Slf4j
 public class CoreHeaders {
     public static final String USER_AUTHORIZATION_HEADER = "Authorization";
+    public static final String USER_REFRESH_AUTHORIZATION_HEADER = "RefreshAuthorization";
     public static final String SERVICE_AUTHORIZATION_HEADER = "ServiceAuthorization";
 
 

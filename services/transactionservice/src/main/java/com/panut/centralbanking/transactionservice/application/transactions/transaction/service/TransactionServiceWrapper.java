@@ -3,7 +3,6 @@ package com.panut.centralbanking.transactionservice.application.transactions.tra
 import com.panut.centralbanking.appcore.common.response.CommonResult;
 import com.panut.centralbanking.appsecuritycore.operationsecurity.OperationSecurityRequest;
 import com.panut.centralbanking.transactionservice.application.idempotency.IdempotencyService;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;

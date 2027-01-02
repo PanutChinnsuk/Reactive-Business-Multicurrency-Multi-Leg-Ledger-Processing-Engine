@@ -17,7 +17,7 @@ public class AccessProperty {
 
 
 
-    public Expiries getExpiry() {
+    public Expiries getExpiries() {
         Duration adjusted = Duration.ofMinutes(minutes);
 
         return new Expiries(LocalDateTime.now()

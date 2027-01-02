@@ -5,7 +5,7 @@ import com.panut.centralbanking.transactionservice.application.transactions.cont
 import com.panut.centralbanking.transactionservice.application.transactions.contents.multifxdirection.service.TransactionMultiFxDirectionContentService;
 import com.panut.centralbanking.transactionservice.application.transactions.contents.overdraft.service.TransactionOverdraftContentService;
 import com.panut.centralbanking.transactionservice.application.transactions.line.service.TransactionLineCreateService;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
+import com.panut.centralbanking.transactionservice.api.response.user.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.register.data.post.PostTransactionRegisterData;
 import com.panut.centralbanking.transactionservice.application.transactions.profile.service.TransactionProfileCreateService;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.TransactionCreateService;

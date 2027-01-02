@@ -8,10 +8,9 @@ import com.panut.centralbanking.transactionservice.api.request.user.AbsoluteTran
 import com.panut.centralbanking.transactionservice.api.request.user.InternalLinearTransferRequest;
 import com.panut.centralbanking.transactionservice.api.request.user.OverdraftTransferRequest;
 import com.panut.centralbanking.transactionservice.application.idempotency.IdempotencyService;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
+import com.panut.centralbanking.transactionservice.api.response.user.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.*;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;

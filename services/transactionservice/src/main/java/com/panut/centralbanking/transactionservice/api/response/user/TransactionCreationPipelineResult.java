@@ -1,4 +1,4 @@
-package com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation;
+package com.panut.centralbanking.transactionservice.api.response.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.panut.centralbanking.transactionservice.core.FxDirection;
@@ -7,11 +7,15 @@ import com.panut.centralbanking.transactionservice.core.TransactionType;
 import com.panut.centralbanking.transactionservice.infrastructure.model.Transaction;
 import com.panut.centralbanking.transactionservice.infrastructure.model.TransactionLine;
 import com.panut.centralbanking.transactionservice.infrastructure.model.TransactionProfile;
+import lombok.AllArgsConstructor;
 import lombok.Data;
-import reactor.core.publisher.Mono;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+
+@AllArgsConstructor
+@NoArgsConstructor
 @Data
 public class TransactionCreationPipelineResult {
     private String transactionId;

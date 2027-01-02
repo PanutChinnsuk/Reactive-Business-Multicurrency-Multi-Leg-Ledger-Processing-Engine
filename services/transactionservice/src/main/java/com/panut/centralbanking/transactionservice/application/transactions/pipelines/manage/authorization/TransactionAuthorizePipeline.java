@@ -2,7 +2,7 @@ package com.panut.centralbanking.transactionservice.application.transactions.pip
 
 import com.panut.centralbanking.transactionservice.application.events.balancechange.ChangingBalance;
 import com.panut.centralbanking.transactionservice.application.events.balancechange.service.BalanceChangeEventService;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.manage.TransactionManagePipelineResult;
+import com.panut.centralbanking.transactionservice.api.response.user.TransactionManagePipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.manage.authorization.validator.TransactionAuthorizationPipelineValidator;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.manage.repository.TransactionManageChain;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.manage.repository.TransactionManagePipelineRepository;

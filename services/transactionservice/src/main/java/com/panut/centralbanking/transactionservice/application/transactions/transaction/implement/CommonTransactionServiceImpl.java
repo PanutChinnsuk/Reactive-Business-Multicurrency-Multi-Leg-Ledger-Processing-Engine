@@ -7,7 +7,7 @@ import com.panut.centralbanking.transactionservice.application.audit.aspect.anno
 import com.panut.centralbanking.transactionservice.application.ledgeraccount.LedgerCode;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.TransferPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.PipelineTransferData;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
+import com.panut.centralbanking.transactionservice.api.response.user.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.CommonTransactionService;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.TransactionServiceWrapper;
 import com.panut.centralbanking.transactionservice.core.TransactionType;

@@ -1,5 +1,6 @@
-package com.panut.centralbanking.transactionservice.application.transactions.pipelines.manage;
+package com.panut.centralbanking.transactionservice.api.response.user;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.panut.centralbanking.transactionservice.core.TransactionStatus;
 import com.panut.centralbanking.transactionservice.infrastructure.model.Transaction;
 import lombok.AllArgsConstructor;
@@ -14,7 +15,7 @@ public class TransactionManagePipelineResult {
     private TransactionStatus transactionStatus;
 
 
-
+    @JsonIgnore
     public TransactionManagePipelineResult transaction(final Transaction transaction) {
         this.transactionId = transaction.getId();
         this.transactionStatus = transaction.getTransactionStatus();

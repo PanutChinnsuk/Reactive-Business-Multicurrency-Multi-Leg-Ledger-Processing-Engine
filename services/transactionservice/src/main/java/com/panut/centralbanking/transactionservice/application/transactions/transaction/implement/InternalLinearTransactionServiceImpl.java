@@ -6,7 +6,7 @@ import com.panut.centralbanking.transactionservice.api.request.user.InternalLine
 import com.panut.centralbanking.transactionservice.application.audit.aspect.anno.AuditOperation;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.InternalTransferPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.business.data.InternalLinearTransferPipelineData;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
+import com.panut.centralbanking.transactionservice.api.response.user.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.InternalLinearTransactionService;
 import com.panut.centralbanking.transactionservice.application.transactions.transaction.service.TransactionServiceWrapper;
 import org.springframework.stereotype.Service;

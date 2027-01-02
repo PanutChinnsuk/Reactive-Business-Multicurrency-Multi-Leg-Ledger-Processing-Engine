@@ -12,6 +12,7 @@ import com.panut.centralbanking.securitygatewayservice.cleanup.RepositoryCleanup
 import com.panut.centralbanking.securitygatewayservice.infrastructure.jwt.JwtService;
 import com.panut.centralbanking.securitygatewayservice.infrastructure.jwt.property.SecurityProperty;
 import com.panut.centralbanking.securitygatewayservice.testrepository.AccessSessionTestRepository;
+import com.panut.centralbanking.securitygatewayservice.testrepository.RefreshSessionTestRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import org.junit.jupiter.api.AfterAll;
@@ -38,6 +39,9 @@ public class AccessLifeCycleTest implements IntegrationDevTest {
 
     @Autowired
     private AccessSessionTestRepository testRepository;
+
+    @Autowired
+    private RefreshSessionTestRepository refreshTestRepository;
 
     @Autowired
     private RepositoryCleanup cleanRepo;
@@ -84,15 +88,21 @@ public class AccessLifeCycleTest implements IntegrationDevTest {
         var result = service
                 .createAccess(request).block();
         var claims = toClaims(result.getJwtToken());
-        Assertions.assertNotNull(claims.getId(), "claim id");
+        var refreshClaims = toClaims(result.getRefreshToken());
+        Assertions.assertNotNull(claims.getId());
+        Assertions.assertNotNull(refreshClaims.getId());
 
 
         var access = testRepository.findById(claims.getId()).block();
+        var refresh = refreshTestRepository.findById(refreshClaims.getId()).block();
 
         Assertions.assertNotNull(access, "access");
+        Assertions.assertNotNull(refresh, "refresh");
+
         Assertions.assertTrue(access.getExpiresAt().isAfter(LocalDateTime.now()));
         Assertions.assertEquals(userId, access.getUserId());
-
+        Assertions.assertEquals(access.getId(), refresh.getSessionId());
+        Assertions.assertEquals(access.getUserId(), refresh.getUserId());
 
         var epoc = claims.getExpiration()
                         .toInstant().getEpochSecond();

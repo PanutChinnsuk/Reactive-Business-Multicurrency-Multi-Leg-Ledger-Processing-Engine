@@ -5,8 +5,24 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
-@AllArgsConstructor
 @Data
 public class CreateAccessResponse {
     private String jwtToken;
+    private String refreshToken;
+
+    public CreateAccessResponse(String jwtToken) {
+        this.jwtToken = jwtToken;
+    }
+
+    public CreateAccessResponse(String jwtToken, String refreshToken) {
+        this.jwtToken = jwtToken;
+        this.refreshToken = refreshToken;
+    }
+
+
+    public CreateAccessResponse withRefreshToken(final String refreshToken) {
+        this.refreshToken = refreshToken;
+
+        return this;
+    }
 }

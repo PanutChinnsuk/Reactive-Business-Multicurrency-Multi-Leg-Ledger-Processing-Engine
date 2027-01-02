@@ -1,7 +1,7 @@
 package com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.validate;
 
 import com.panut.centralbanking.appcore.exceptions.SystemMisused;
-import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.TransactionCreationPipelineResult;
+import com.panut.centralbanking.transactionservice.api.response.user.TransactionCreationPipelineResult;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.create.TransactionCreationPipeline;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.create.data.TransactionLineCreateData;
 import com.panut.centralbanking.transactionservice.application.transactions.pipelines.creation.register.data.post.PostTransactionRegisterData;
